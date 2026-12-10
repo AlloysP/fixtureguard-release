@@ -1,0 +1,2 @@
+GET /status HTTP/1.1
+X-Phone: 0124567891

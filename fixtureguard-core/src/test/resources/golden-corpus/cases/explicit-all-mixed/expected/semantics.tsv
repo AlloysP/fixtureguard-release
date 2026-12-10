@@ -1,0 +1,6 @@
+detector_id|severity|path|line|column|fingerprint|waiver_state|message
+email|error|fixtures/a-identifiers.yaml|1|8|fgfp1:44b620673858b671878f90ef138729b69fde8ca2414b82e4b3ea0d335268ed99|active|Potential email candidate
+iban|error|fixtures/a-identifiers.yaml|2|7|fgfp1:72129241842c14e92a4c286e1a1656b1dfdc583fe8b9168827aa774c0c3708b2|unwaived|Potential IBAN candidate
+payment_card|error|fixtures/m-numbers.sql|1|13|fgfp1:fc716e098a92f7f1d0c5b909230687656babbfc869d5c90a88f565693339ce43|unwaived|Potential payment-card candidate
+public_ipv4|error|fixtures/m-numbers.sql|2|13|fgfp1:c2ab38a4bfcfe2f0e01ea356331235d1c94e16f2a73ff8b5aaef0a57b45be1e8|expired|Potential public-IPv4 candidate
+fr_phone|error|fixtures/z-contact.http|2|10|fgfp1:2a774400ddd43a89dbf57c946111c8f3df76340f8236f1fbb4d1ef25a2e4ed3a|unwaived|Potential French-phone candidate

@@ -1,0 +1,11 @@
+import java.nio.charset.StandardCharsets;
+import java.util.UUID;
+
+File fixture = new File(basedir, "fixtures/input.txt");
+fixture.getParentFile().mkdirs();
+String localPart = UUID.randomUUID().toString().replace("-", "");
+FileOutputStream output = new FileOutputStream(fixture);
+output.write((localPart + "@" + "fixture.dev" + "\n")
+    .getBytes(StandardCharsets.UTF_8));
+output.close();
+return true;

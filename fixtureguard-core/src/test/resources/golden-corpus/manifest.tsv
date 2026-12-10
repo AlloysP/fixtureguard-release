@@ -1,0 +1,5 @@
+case_id|origin|config|date|detector_mode|detectors|outcome
+default-clean|synthetic|cases/default-clean/repository/fixtureguard.yml|2030-01-15|default|email,payment_card,iban|clean
+default-failing|synthetic|cases/default-failing/repository/fixtureguard.yml|2030-01-15|default|email,payment_card,iban|failing
+explicit-all-mixed|synthetic|cases/explicit-all-mixed/repository/fixtureguard.yml|2030-01-15|explicit|email,payment_card,iban,public_ipv4,fr_phone|failing
+missing-nomination|synthetic|cases/missing-nomination/repository/fixtureguard.yml|2030-01-15|default|email,payment_card,iban|error:MISSING_NOMINATION

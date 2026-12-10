@@ -1,0 +1,152 @@
+{
+  "declaration_format": "fixtureguard.common-practice-adoption.v1",
+  "repository": "AlloysP/fixtureguard",
+  "baseline": {
+    "repository": "AlloysP/common-engineering-practices",
+    "revision": "a12a1bd46e993c4a5c2602976fb3d296814ad53c",
+    "path": "registry/baselines/1.0.0.json",
+    "version": "1.0.0"
+  },
+  "authority": {
+    "product_repository_authority_preserved": true,
+    "activation": "explicit-repository-local-adoption",
+    "silent_propagation": false
+  },
+  "practices": [
+    {
+      "practice_id": "CEP-001",
+      "status": "evidence",
+      "evidence": [
+        "AGENTS.md#authority-and-precedence"
+      ]
+    },
+    {
+      "practice_id": "CEP-002",
+      "status": "evidence",
+      "evidence": [
+        "AGENTS.md#before-editing",
+        "scripts/docs-check.sh"
+      ]
+    },
+    {
+      "practice_id": "CEP-003",
+      "status": "evidence",
+      "evidence": [
+        "AGENTS.md#before-editing",
+        "AGENTS.md#git-and-delivery-workflow"
+      ]
+    },
+    {
+      "practice_id": "CEP-004",
+      "status": "evidence",
+      "evidence": [
+        "AGENTS.md#git-and-delivery-workflow"
+      ]
+    },
+    {
+      "practice_id": "CEP-005",
+      "status": "evidence",
+      "evidence": [
+        "AGENTS.md#destructive-and-irreversible-operations"
+      ]
+    },
+    {
+      "practice_id": "CEP-006",
+      "status": "evidence",
+      "evidence": [
+        "AGENTS.md#validation-and-stopping-rules",
+        "AGENTS.md#final-handoff"
+      ]
+    },
+    {
+      "practice_id": "CEP-007",
+      "status": "evidence",
+      "evidence": [
+        "docs/guides/codex-prompt-generator-template.md",
+        "scripts/docs-check.sh"
+      ]
+    },
+    {
+      "practice_id": "CEP-008",
+      "status": "evidence",
+      "evidence": [
+        "AGENTS.md#authority-and-precedence",
+        "docs/guides/codex-prompt-generator-template.md"
+      ]
+    },
+    {
+      "practice_id": "CEP-009",
+      "status": "evidence",
+      "evidence": [
+        "AGENTS.md#privacy-and-correctness",
+        "scripts/privacy-check.sh"
+      ]
+    },
+    {
+      "practice_id": "CEP-010",
+      "status": "evidence",
+      "evidence": [
+        "scripts/privacy-check.sh"
+      ]
+    },
+    {
+      "practice_id": "CEP-011",
+      "status": "evidence",
+      "evidence": [
+        ".github/workflows/ci.yml"
+      ]
+    },
+    {
+      "practice_id": "CEP-012",
+      "status": "evidence",
+      "evidence": [
+        "scripts/docs-check.sh",
+        "fixtureguard-core/src/test/java/dev/fixtureguard/core/consistency/DocumentationConsistencyHarness.java"
+      ]
+    },
+    {
+      "practice_id": "CEP-013",
+      "status": "evidence",
+      "evidence": [
+        "AGENTS.md#validation-and-stopping-rules",
+        "scripts/docs-check.sh"
+      ]
+    },
+    {
+      "practice_id": "CEP-014",
+      "status": "evidence",
+      "evidence": [
+        "AGENTS.md#contract-discipline",
+        "AGENTS.md#final-handoff"
+      ]
+    },
+    {
+      "practice_id": "CEP-015",
+      "status": "evidence",
+      "evidence": [
+        ".mvn/wrapper/maven-wrapper.properties",
+        "pom.xml",
+        "scripts/package-check.sh"
+      ]
+    },
+    {
+      "practice_id": "CEP-016",
+      "status": "exception",
+      "exception": {
+        "history_scope": "All Git history for AlloysP/fixtureguard lacks a repository-established independent retained point-in-time backup.",
+        "value_and_loss_impact": "Propagated deletion or corruption could permanently remove repository history and its governance, source, and validation evidence.",
+        "alternate_recovery_source": "The GitHub repository and maintainer clones may provide recovery copies, but they are not claimed as independent retained point-in-time backup evidence.",
+        "accountable_owner": "AlloysP",
+        "human_risk_acceptance": "AlloysP/fixtureguard#177 explicitly excludes OPT-08 backup implementation and authorizes this truthful bounded exception.",
+        "review_date": "2027-02-27"
+      }
+    },
+    {
+      "practice_id": "CEP-017",
+      "status": "evidence",
+      "evidence": [
+        "AGENTS.md#destructive-and-irreversible-operations"
+      ]
+    }
+  ]
+}

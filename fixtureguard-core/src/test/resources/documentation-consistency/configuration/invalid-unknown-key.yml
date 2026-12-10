@@ -1,0 +1,4 @@
+schema: "fixtureguard.config.v1"
+paths:
+  - "fixtures"
+mode: "strict"

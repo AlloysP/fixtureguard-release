@@ -1,0 +1,5 @@
+schema: "fixtureguard.config.v1"
+paths:
+  - "fixtures/z-last.txt"
+  - "fixtures"
+  - "fixtures/a-first.json"

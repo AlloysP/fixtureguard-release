@@ -1,0 +1,228 @@
+name: CI
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        id: checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Resolve trusted process mode
+        id: process_mode
+        env:
+          FG_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          FG_BASE_REPO: ${{ github.event.pull_request.base.repo.full_name }}
+          FG_BASE_REF: ${{ github.event.pull_request.base.ref }}
+          GIT_NO_LAZY_FETCH: '1'
+          GIT_NO_REPLACE_OBJECTS: '1'
+        run: |
+          set -Eeuo pipefail
+          test "$FG_BASE_REPO" = 'AlloysP/fixtureguard'
+          test "$FG_BASE_REF" = 'main'
+          [[ "$FG_BASE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$(git rev-parse --is-shallow-repository)" = 'false'
+          test "$(git cat-file -t "$FG_BASE_SHA")" = 'commit'
+          git merge-base --is-ancestor "$FG_BASE_SHA" HEAD
+
+          history=$(git rev-list -1 "$FG_BASE_SHA" -- .github/process-gates.mode scripts/ci-process-mode.py)
+          if [[ -z "$history" ]]; then
+            mode_entry=$(git ls-tree "$FG_BASE_SHA" -- .github/process-gates.mode)
+            parser_entry=$(git ls-tree "$FG_BASE_SHA" -- scripts/ci-process-mode.py)
+            test -z "$mode_entry"
+            test -z "$parser_entry"
+            mode=ENFORCED
+          else
+            parser_entry=$(git ls-tree "$FG_BASE_SHA" -- scripts/ci-process-mode.py)
+            [[ "$parser_entry" != *$'\n'* ]]
+            [[ "$parser_entry" == '100644 blob '*$'\t''scripts/ci-process-mode.py' ]]
+            parser_blob=${parser_entry#100644 blob }
+            parser_blob=${parser_blob%%$'\t'*}
+            [[ "$parser_blob" =~ ^[0-9a-f]{40}$ ]]
+            trusted_parser=$(mktemp "${RUNNER_TEMP}/ci-process-mode.XXXXXXXX.py")
+            git cat-file blob "$parser_blob" > "$trusted_parser"
+            mode=$(python3 "$trusted_parser" "$FG_BASE_SHA")
+          fi
+          [[ "$mode" == 'HOLD' || "$mode" == 'ENFORCED' ]]
+          base_workflow=$(git ls-tree "$FG_BASE_SHA" -- .github/workflows/ci.yml)
+          head_workflow=$(git ls-tree HEAD -- .github/workflows/ci.yml)
+          [[ "$base_workflow" != *$'\n'* && "$head_workflow" != *$'\n'* ]]
+          [[ "$base_workflow" == '100644 blob '*$'\t''.github/workflows/ci.yml' ]]
+          [[ "$head_workflow" == '100644 blob '*$'\t''.github/workflows/ci.yml' ]]
+          workflow_unchanged=false
+          if [[ "$base_workflow" == "$head_workflow" ]]; then
+            workflow_unchanged=true
+          fi
+          printf 'mode=%s\n' "$mode" >> "$GITHUB_OUTPUT"
+          printf 'workflow_unchanged=%s\n' "$workflow_unchanged" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Java 21
+        id: java_setup
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          overwrite-settings: false
+
+      - name: Validate shell syntax
+        id: shell_syntax
+        if: ${{ steps.process_mode.outputs.mode != 'HOLD' || steps.process_mode.outputs.workflow_unchanged != 'true' }}
+        continue-on-error: ${{ steps.process_mode.outputs.mode == 'HOLD' }}
+        run: |
+          set -Eeuo pipefail
+          shfmt_dir=$(mktemp -d "${RUNNER_TEMP}/fixtureguard-shfmt.XXXXXXXX")
+          readonly shfmt_dir
+          readonly shfmt_path="${shfmt_dir}/shfmt"
+          curl --fail --silent --show-error --location --proto '=https' --tlsv1.2 \
+            'https://github.com/mvdan/sh/releases/download/v3.13.1/shfmt_v3.13.1_linux_amd64' \
+            --output "$shfmt_path"
+          test -f "$shfmt_path"
+          test ! -L "$shfmt_path"
+          printf '%s  %s\n' 'fb096c5d1ac6beabbdbaa2874d025badb03ee07929f0c9ff67563ce8c75398b1' "$shfmt_path" | sha256sum --check --status
+          chmod 0755 -- "$shfmt_path"
+          test -x "$shfmt_path"
+          test "$("$shfmt_path" --version)" = 'v3.13.1'
+          printf '%s\n' "$shfmt_dir" >> "$GITHUB_PATH"
+
+          PYTHONPYCACHEPREFIX="${RUNNER_TEMP}/fixtureguard-python-cache" python3 -m py_compile scripts/first-ga-git-command-guard.py
+          PYTHONPYCACHEPREFIX="${RUNNER_TEMP}/fixtureguard-python-cache" python3 -m py_compile scripts/fixtureguard-workflow.py
+          PYTHONPYCACHEPREFIX="${RUNNER_TEMP}/fixtureguard-python-cache" python3 -m py_compile scripts/fixtureguard-task-manifest.py
+          PYTHONPYCACHEPREFIX="${RUNNER_TEMP}/fixtureguard-python-cache" python3 -m py_compile scripts/first-ga-release-source-export.py
+          PYTHONPYCACHEPREFIX="${RUNNER_TEMP}/fixtureguard-python-cache" python3 -m py_compile scripts/first-ga-release-source-verify.py
+          PYTHONPYCACHEPREFIX="${RUNNER_TEMP}/fixtureguard-python-cache" python3 -m py_compile scripts/first-ga-release-staging-attempt.py
+          bash -n mvnw
+          bash -n scripts/docs-check.sh
+          bash -n scripts/fixtureguard-workflow-test.sh
+          bash -n scripts/fixtureguard-task-manifest-test.sh
+          bash -n scripts/first-ga-release-source-export-test.sh
+          bash -n scripts/first-ga-release-staging-attempt-test.sh
+          bash -n scripts/first-ga-candidate-check.sh
+          bash -n scripts/first-ga-candidate-check-test.sh
+          bash -n scripts/package-check.sh
+          bash -n scripts/privacy-check.sh
+          test -x scripts/first-ga-candidate-check.sh
+          test -x scripts/first-ga-candidate-check-test.sh
+          test -x scripts/package-check.sh
+          test -x scripts/fixtureguard-workflow.py
+          test -x scripts/fixtureguard-workflow-test.sh
+          test -x scripts/fixtureguard-task-manifest.py
+          test -x scripts/fixtureguard-task-manifest-test.sh
+          test -x scripts/first-ga-release-source-export.py
+          test -x scripts/first-ga-release-source-verify.py
+          test -x scripts/first-ga-release-source-export-test.sh
+          test -x scripts/first-ga-release-staging-attempt.py
+          test -x scripts/first-ga-release-staging-attempt-test.sh
+
+      - name: Qualify deterministic release-source primitives
+        id: release_source
+        if: ${{ steps.process_mode.outputs.mode != 'HOLD' || steps.process_mode.outputs.workflow_unchanged != 'true' }}
+        continue-on-error: ${{ steps.process_mode.outputs.mode == 'HOLD' }}
+        run: ./scripts/first-ga-release-source-export-test.sh
+
+      - name: Qualify D030 staging-attempt lifecycle
+        id: staging_attempt
+        if: ${{ steps.process_mode.outputs.mode != 'HOLD' || steps.process_mode.outputs.workflow_unchanged != 'true' }}
+        continue-on-error: ${{ steps.process_mode.outputs.mode == 'HOLD' }}
+        run: ./scripts/first-ga-release-staging-attempt-test.sh
+
+      - name: Qualify canonical task manifests
+        id: task_manifests
+        if: ${{ steps.process_mode.outputs.mode != 'HOLD' }}
+        continue-on-error: ${{ steps.process_mode.outputs.mode == 'HOLD' }}
+        run: ./scripts/fixtureguard-task-manifest-test.sh
+
+      - name: Qualify FixtureGuard workflow
+        id: fixtureguard_workflow
+        if: ${{ steps.process_mode.outputs.mode != 'HOLD' || steps.process_mode.outputs.workflow_unchanged != 'true' }}
+        continue-on-error: ${{ steps.process_mode.outputs.mode == 'HOLD' }}
+        run: ./scripts/fixtureguard-workflow-test.sh
+
+      - name: Validate repository contracts
+        id: repository_contracts
+        if: ${{ steps.process_mode.outputs.mode != 'HOLD' }}
+        continue-on-error: ${{ steps.process_mode.outputs.mode == 'HOLD' }}
+        run: ./scripts/docs-check.sh
+
+      - name: Validate repository privacy
+        id: repository_privacy
+        continue-on-error: ${{ steps.process_mode.outputs.mode == 'HOLD' }}
+        run: ./scripts/privacy-check.sh
+
+      - name: Report Maven Wrapper version
+        id: wrapper_version
+        if: ${{ steps.process_mode.outputs.mode != 'HOLD' || steps.process_mode.outputs.workflow_unchanged != 'true' }}
+        continue-on-error: ${{ steps.process_mode.outputs.mode == 'HOLD' }}
+        run: ./mvnw --version
+
+      - name: Verify Maven reactor
+        id: maven_reactor
+        if: ${{ steps.process_mode.outputs.mode != 'HOLD' || steps.process_mode.outputs.workflow_unchanged != 'true' }}
+        continue-on-error: ${{ steps.process_mode.outputs.mode == 'HOLD' }}
+        run: ./mvnw -B -ntp verify
+
+      - name: Verify executable package
+        id: executable_package
+        if: ${{ steps.process_mode.outputs.mode != 'HOLD' || steps.process_mode.outputs.workflow_unchanged != 'true' }}
+        continue-on-error: ${{ steps.process_mode.outputs.mode == 'HOLD' }}
+        run: ./scripts/package-check.sh
+
+      - name: Test first-GA candidate verifier
+        id: candidate_test
+        if: ${{ steps.process_mode.outputs.mode != 'HOLD' || steps.process_mode.outputs.workflow_unchanged != 'true' }}
+        continue-on-error: ${{ steps.process_mode.outputs.mode == 'HOLD' }}
+        run: ./scripts/first-ga-candidate-check-test.sh
+
+      - name: Verify first-GA candidate
+        id: candidate_verify
+        if: ${{ steps.process_mode.outputs.mode != 'HOLD' || steps.process_mode.outputs.workflow_unchanged != 'true' }}
+        continue-on-error: ${{ steps.process_mode.outputs.mode == 'HOLD' }}
+        run: ./scripts/first-ga-candidate-check.sh
+
+      - name: Report process-mode outcomes
+        if: ${{ always() }}
+        run: |
+          set -Eeuo pipefail
+          case '${{ steps.process_mode.outputs.mode }}' in
+            HOLD) heading='HOLD — NOT QUALIFIED' ;;
+            ENFORCED) heading='ENFORCED — CHECK OUTCOMES' ;;
+            *) printf '## PROCESS MODE UNAVAILABLE — NOT QUALIFIED\n' >> "$GITHUB_STEP_SUMMARY"; exit 1 ;;
+          esac
+          printf '## %s\n\n| Step | Raw outcome | Status |\n| --- | --- | --- |\n' "$heading" >> "$GITHUB_STEP_SUMMARY"
+          report() {
+            local label=$1 raw=$2 status
+            case "$raw" in
+              success) status=SUCCEEDED ;;
+              failure) status=FAILED ;;
+              skipped) status='SKIPPED — NOT QUALIFIED' ;;
+              *) status=UNAVAILABLE ;;
+            esac
+            printf '| %s | %s | %s |\n' "$label" "${raw:-unavailable}" "$status" >> "$GITHUB_STEP_SUMMARY"
+          }
+          report 'Check out repository (blocking)' '${{ steps.checkout.outcome }}'
+          report 'Resolve trusted process mode (blocking)' '${{ steps.process_mode.outcome }}'
+          report 'Set up Java 21 (blocking)' '${{ steps.java_setup.outcome }}'
+          report 'Validate shell syntax' '${{ steps.shell_syntax.outcome }}'
+          report 'Qualify deterministic release-source primitives' '${{ steps.release_source.outcome }}'
+          report 'Qualify D030 staging-attempt lifecycle' '${{ steps.staging_attempt.outcome }}'
+          report 'Qualify canonical task manifests' '${{ steps.task_manifests.outcome }}'
+          report 'Qualify FixtureGuard workflow' '${{ steps.fixtureguard_workflow.outcome }}'
+          report 'Validate repository contracts' '${{ steps.repository_contracts.outcome }}'
+          report 'Validate repository privacy' '${{ steps.repository_privacy.outcome }}'
+          report 'Report Maven Wrapper version' '${{ steps.wrapper_version.outcome }}'
+          report 'Verify Maven reactor' '${{ steps.maven_reactor.outcome }}'
+          report 'Verify executable package' '${{ steps.executable_package.outcome }}'
+          report 'Test first-GA candidate verifier' '${{ steps.candidate_test.outcome }}'
+          report 'Verify first-GA candidate' '${{ steps.candidate_verify.outcome }}'

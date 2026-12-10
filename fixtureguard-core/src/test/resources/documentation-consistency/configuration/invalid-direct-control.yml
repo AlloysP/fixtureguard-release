@@ -1,0 +1,3 @@
+schema: "fixtureguard.config.v1"
+paths:
+  - "fixtureguard.yml"

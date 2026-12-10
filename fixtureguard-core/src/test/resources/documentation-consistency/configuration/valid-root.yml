@@ -1,0 +1,4 @@
+schema: "fixtureguard.config.v1"
+paths:
+  - "."
+waiverFile: "fixtureguard-waivers.yml"

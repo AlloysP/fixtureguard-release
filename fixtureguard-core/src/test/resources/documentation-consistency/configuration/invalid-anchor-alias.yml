@@ -1,0 +1,4 @@
+schema: "fixtureguard.config.v1"
+paths: &fixture_paths
+  - "fixtures"
+detectors: *fixture_paths

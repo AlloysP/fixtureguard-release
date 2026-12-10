@@ -1,0 +1,10 @@
+schema: "fixtureguard.config.v1"
+paths:
+  - "src/test/resources"
+  - "examples"
+detectors:
+  - "email"
+  - "payment_card"
+  - "iban"
+  - "public_ipv4"
+waiverFile: "fixtureguard-waivers.yml"

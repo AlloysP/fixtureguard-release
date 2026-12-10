@@ -1,0 +1,7 @@
+schema: "fixtureguard.config.v1"
+paths:
+  - "fixtures"
+detectors:
+  - "email"
+  - "email"
+  - "placeholder_detector"

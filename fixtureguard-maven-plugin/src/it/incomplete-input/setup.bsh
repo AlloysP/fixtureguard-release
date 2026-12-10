@@ -1,0 +1,4 @@
+import dev.fixtureguard.maven.InvokerAssertions;
+
+File fixture = new File(basedir, "fixtures/nonregular.json");
+return InvokerAssertions.createFifo(fixture);

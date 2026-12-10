@@ -1,0 +1,2 @@
+GET /juliet HTTP/1.1
+Host: fixture.invalid

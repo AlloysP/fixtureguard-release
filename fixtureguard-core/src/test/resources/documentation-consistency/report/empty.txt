@@ -1,0 +1,1 @@
+fixtureguard.text.v1 outcome=clean

@@ -1,0 +1,5 @@
+import dev.fixtureguard.maven.InvokerAssertions;
+
+boolean localEvidence = InvokerAssertions.verify(basedir);
+boolean globalEvidence = InvokerAssertions.verifyGlobalPrivacyReports(basedir);
+return localEvidence && globalEvidence;

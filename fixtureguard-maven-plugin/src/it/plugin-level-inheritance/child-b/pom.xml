@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>dev.fixtureguard.it</groupId>
+    <artifactId>plugin-level-inheritance</artifactId>
+    <version>1</version>
+    <relativePath>../pom.xml</relativePath>
+  </parent>
+  <artifactId>plugin-level-inheritance-child-b</artifactId>
+  <packaging>pom</packaging>
+</project>

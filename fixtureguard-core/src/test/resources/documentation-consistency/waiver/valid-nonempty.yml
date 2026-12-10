@@ -1,0 +1,5 @@
+schema: fixtureguard.waivers.v1
+waivers:
+  - fingerprint: "fgfp1:b1a1308ecaab1aa16d372e3d47b6222843cf06b74b8ce98c3c7f095e179baaea"
+    reason: "reviewed public placeholder"
+    expiry: "2030-04-30"

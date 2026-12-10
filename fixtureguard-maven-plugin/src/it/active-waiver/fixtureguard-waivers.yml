@@ -1,0 +1,5 @@
+schema: fixtureguard.waivers.v1
+waivers:
+  - fingerprint: "fgfp1:b2307c00d806fbc6b0ffd588ffe05899bd9bcba09f493175e35b8624101313e3"
+    reason: "reviewed synthetic placeholder"
+    expiry: "2099-12-31"

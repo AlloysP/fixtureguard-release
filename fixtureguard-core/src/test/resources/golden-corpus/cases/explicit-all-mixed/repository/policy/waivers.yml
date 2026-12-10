@@ -1,0 +1,8 @@
+schema: "fixtureguard.waivers.v1"
+waivers:
+  - fingerprint: "fgfp1:44b620673858b671878f90ef138729b69fde8ca2414b82e4b3ea0d335268ed99"
+    reason: "synthetic active corpus case"
+    expiry: "2030-01-15"
+  - fingerprint: "fgfp1:c2ab38a4bfcfe2f0e01ea356331235d1c94e16f2a73ff8b5aaef0a57b45be1e8"
+    reason: "synthetic expired corpus case"
+    expiry: "2030-01-14"

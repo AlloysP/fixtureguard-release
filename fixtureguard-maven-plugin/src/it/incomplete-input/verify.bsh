@@ -1,0 +1,8 @@
+import dev.fixtureguard.maven.InvokerAssertions;
+boolean result;
+try {
+    result = InvokerAssertions.verify(basedir);
+} finally {
+    new File(basedir, "fixtures/nonregular.json").delete();
+}
+return result;

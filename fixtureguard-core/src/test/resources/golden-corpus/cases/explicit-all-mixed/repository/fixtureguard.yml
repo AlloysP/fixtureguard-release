@@ -1,0 +1,12 @@
+schema: "fixtureguard.config.v1"
+paths:
+  - "fixtures/z-contact.http"
+  - "fixtures"
+  - "fixtures/a-identifiers.yaml"
+detectors:
+  - "fr_phone"
+  - "iban"
+  - "email"
+  - "public_ipv4"
+  - "payment_card"
+waiverFile: "policy/waivers.yml"

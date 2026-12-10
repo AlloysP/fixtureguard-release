@@ -1,0 +1,2 @@
+fixtureguard.text.v1 outcome=failing
+finding detectorId="fr_phone" severity="error" path="fixtures/échantillon.txt" line=17 column=9 fingerprint="fgfp1:6379bfa958de63f70315f3c5f1dc0c64d1c839e0e0a70d390b5b42654be83aed" waiverState="expired" message="Potential French-phone candidate"

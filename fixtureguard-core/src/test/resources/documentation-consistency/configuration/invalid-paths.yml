@@ -1,0 +1,5 @@
+schema: "fixtureguard.config.v1"
+paths:
+  - "/placeholder/fixtures"
+  - "../fixtures"
+  - "fixtures/*.json"
