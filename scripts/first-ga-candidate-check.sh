@@ -557,28 +557,28 @@ from collections import Counter
 from pathlib import Path, PurePosixPath
 
 VERSION = "1.0.0"
-GROUP = "dev.fixtureguard"
-PREFIX = "dev/fixtureguard"
-DESCRIPTION = "Java 21 build for the local-first FixtureGuard checker."
-PROJECT_URL = "https://github.com/AlloysP/fixtureguard-release"
+GROUP = "io.github.alloysp"
+PREFIX = "io/github/alloysp"
+DESCRIPTION = "Java 21 build for the local-first FixturePrivacyLint checker."
+PROJECT_URL = "https://github.com/AlloysP/fixtureprivacylint"
 LICENSE = ("Apache License, Version 2.0", "https://www.apache.org/licenses/LICENSE-2.0.txt", "repo")
 DEVELOPER = ("AlloysP", "AlloysP", "https://github.com/AlloysP")
 SCM = (
-    "scm:git:https://github.com/AlloysP/fixtureguard-release.git",
-    "scm:git:ssh://git@github.com/AlloysP/fixtureguard-release.git",
+    "scm:git:https://github.com/AlloysP/fixtureprivacylint.git",
+    "scm:git:ssh://git@github.com/AlloysP/fixtureprivacylint.git",
     PROJECT_URL,
 )
 HASHES = ("md5", "sha1", "sha256")
 BASE_PAYLOADS = (
-    f"{PREFIX}/fixtureguard-parent/{VERSION}/fixtureguard-parent-{VERSION}.pom",
-    f"{PREFIX}/fixtureguard-core/{VERSION}/fixtureguard-core-{VERSION}.pom",
-    f"{PREFIX}/fixtureguard-core/{VERSION}/fixtureguard-core-{VERSION}.jar",
-    f"{PREFIX}/fixtureguard-core/{VERSION}/fixtureguard-core-{VERSION}-sources.jar",
-    f"{PREFIX}/fixtureguard-core/{VERSION}/fixtureguard-core-{VERSION}-javadoc.jar",
-    f"{PREFIX}/fixtureguard-maven-plugin/{VERSION}/fixtureguard-maven-plugin-{VERSION}.pom",
-    f"{PREFIX}/fixtureguard-maven-plugin/{VERSION}/fixtureguard-maven-plugin-{VERSION}.jar",
-    f"{PREFIX}/fixtureguard-maven-plugin/{VERSION}/fixtureguard-maven-plugin-{VERSION}-sources.jar",
-    f"{PREFIX}/fixtureguard-maven-plugin/{VERSION}/fixtureguard-maven-plugin-{VERSION}-javadoc.jar",
+    f"{PREFIX}/fixtureprivacylint-parent/{VERSION}/fixtureprivacylint-parent-{VERSION}.pom",
+    f"{PREFIX}/fixtureprivacylint-core/{VERSION}/fixtureprivacylint-core-{VERSION}.pom",
+    f"{PREFIX}/fixtureprivacylint-core/{VERSION}/fixtureprivacylint-core-{VERSION}.jar",
+    f"{PREFIX}/fixtureprivacylint-core/{VERSION}/fixtureprivacylint-core-{VERSION}-sources.jar",
+    f"{PREFIX}/fixtureprivacylint-core/{VERSION}/fixtureprivacylint-core-{VERSION}-javadoc.jar",
+    f"{PREFIX}/fixtureprivacylint-maven-plugin/{VERSION}/fixtureprivacylint-maven-plugin-{VERSION}.pom",
+    f"{PREFIX}/fixtureprivacylint-maven-plugin/{VERSION}/fixtureprivacylint-maven-plugin-{VERSION}.jar",
+    f"{PREFIX}/fixtureprivacylint-maven-plugin/{VERSION}/fixtureprivacylint-maven-plugin-{VERSION}-sources.jar",
+    f"{PREFIX}/fixtureprivacylint-maven-plugin/{VERSION}/fixtureprivacylint-maven-plugin-{VERSION}-javadoc.jar",
 )
 EXPECTED_LAYOUT = frozenset(
     list(BASE_PAYLOADS)
@@ -666,7 +666,7 @@ def validate_pom(path, artifact, packaging, dependencies):
         reject()
     lowered = data.lower()
     if any(value in lowered for value in (
-        b"fixtureguard-cli", b"org.sonatype.central", b"central-publishing-maven-plugin",
+        b"fixtureprivacylint-cli", b"org.sonatype.central", b"central-publishing-maven-plugin",
         b"distributionmanagement", b"<repositories", b"<pluginrepositories",
     )):
         reject()
@@ -682,9 +682,9 @@ def validate_pom(path, artifact, packaging, dependencies):
     if direct_text(root, "version") != VERSION or actual_packaging != packaging:
         reject()
     expected_name = {
-        "fixtureguard-parent": "FixtureGuard Parent",
-        "fixtureguard-core": "FixtureGuard Core",
-        "fixtureguard-maven-plugin": "FixtureGuard Maven Plugin",
+        "fixtureprivacylint-parent": "FixturePrivacyLint Parent",
+        "fixtureprivacylint-core": "FixturePrivacyLint Core",
+        "fixtureprivacylint-maven-plugin": "FixturePrivacyLint Maven Plugin",
     }[artifact]
     if direct_text(root, "name") != expected_name or direct_text(root, "description") != DESCRIPTION:
         reject()
@@ -701,13 +701,13 @@ def validate_pom(path, artifact, packaging, dependencies):
     scm = root.find("m:scm", NS)
     if scm is None or tuple(direct_text(scm, value) for value in ("connection", "developerConnection", "url")) != SCM:
         reject()
-    if artifact == "fixtureguard-parent":
+    if artifact == "fixtureprivacylint-parent":
         if root.find("m:parent", NS) is not None:
             reject()
     else:
         parent = root.find("m:parent", NS)
         if parent is None or tuple(direct_text(parent, value) for value in ("groupId", "artifactId", "version")) != (
-            GROUP, "fixtureguard-parent", VERSION
+            GROUP, "fixtureprivacylint-parent", VERSION
         ):
             reject()
         if parent.find("m:relativePath", NS) is not None:
@@ -732,18 +732,18 @@ def validate_cli_pom(path):
         root = ET.fromstring(data)
     except ET.ParseError:
         reject()
-    if direct_text(root, "groupId") != GROUP or direct_text(root, "artifactId") != "fixtureguard-cli":
+    if direct_text(root, "groupId") != GROUP or direct_text(root, "artifactId") != "fixtureprivacylint-cli":
         reject()
     if direct_text(root, "version") != VERSION or (direct_text(root, "packaging", required=False) or "jar") != "jar":
         reject()
     parent = root.find("m:parent", NS)
     if parent is None or tuple(direct_text(parent, value) for value in ("groupId", "artifactId", "version")) != (
-        GROUP, "fixtureguard-parent", VERSION
+        GROUP, "fixtureprivacylint-parent", VERSION
     ):
         reject()
     dependencies = root.findall("m:dependencies/m:dependency", NS)
     if len(dependencies) != 1 or tuple(direct_text(dependencies[0], value) for value in ("groupId", "artifactId", "version")) != (
-        GROUP, "fixtureguard-core", VERSION
+        GROUP, "fixtureprivacylint-core", VERSION
     ):
         reject()
 
@@ -793,9 +793,9 @@ def validate_binary(
 ):
     names, contents = safe_zip(path)
     required = {
-        "fixtureguard-core": "dev/fixtureguard/core/report/CanonicalReportV1.class",
-        "fixtureguard-maven-plugin": "dev/fixtureguard/maven/FixtureGuardCheckMojo.class",
-        "fixtureguard-cli": "dev/fixtureguard/cli/FixtureGuardCli.class",
+        "fixtureprivacylint-core": "dev/fixtureguard/core/report/CanonicalReportV1.class",
+        "fixtureprivacylint-maven-plugin": "dev/fixtureguard/maven/FixtureGuardCheckMojo.class",
+        "fixtureprivacylint-cli": "dev/fixtureguard/cli/FixturePrivacyLintCli.class",
     }[artifact]
     if required not in contents:
         reject()
@@ -808,7 +808,7 @@ def validate_binary(
     embedded_pom = f"META-INF/maven/{GROUP}/{artifact}/pom.xml"
     if contents.get(embedded_pom) != regular_file(expected_pom, limit=256 * 1024).read_bytes():
         reject()
-    if artifact == "fixtureguard-maven-plugin":
+    if artifact == "fixtureprivacylint-maven-plugin":
         descriptor = contents.get("META-INF/maven/plugin.xml")
         if descriptor is None:
             reject()
@@ -819,14 +819,14 @@ def validate_binary(
         if descriptor_root.tag != "plugin" or b"SNAPSHOT" in descriptor:
             reject()
         descriptor_gav = tuple(descriptor_root.findtext(value) for value in ("groupId", "artifactId", "version"))
-        if descriptor_gav != (GROUP, "fixtureguard-maven-plugin", VERSION):
+        if descriptor_gav != (GROUP, "fixtureprivacylint-maven-plugin", VERSION):
             reject()
         descriptor_dependencies = tuple(
             tuple(dependency.findtext(value) for value in ("groupId", "artifactId", "type", "version"))
             for dependency in descriptor_root.findall("dependencies/dependency")
         )
         if descriptor_dependencies != (
-            (GROUP, "fixtureguard-core", "jar", VERSION),
+            (GROUP, "fixtureprivacylint-core", "jar", VERSION),
             ("org.snakeyaml", "snakeyaml-engine", "jar", "3.0.1"),
         ):
             reject()
@@ -871,7 +871,7 @@ def validate_binary(
         if (
             config_parameter.attrib != {"implementation": "java.lang.String"}
             or list(config_parameter)
-            or config_parameter.text != "${fixtureguard.config}"
+            or config_parameter.text != "${fixtureprivacylint.config}"
             or project_parameter.attrib != {
                 "implementation": "org.apache.maven.project.MavenProject",
                 "default-value": "${project}",
@@ -890,12 +890,12 @@ def validate_binary(
                 if "${" in value:
                     actual_expressions.append((element, "attribute", attribute, value))
         expected_expressions = [
-            (config_parameter, "text", None, "${fixtureguard.config}"),
+            (config_parameter, "text", None, "${fixtureprivacylint.config}"),
             (project_parameter, "attribute", "default-value", "${project}"),
         ]
         if actual_expressions != expected_expressions:
             reject()
-        help_descriptor = contents.get(f"META-INF/maven/{GROUP}/fixtureguard-maven-plugin/plugin-help.xml")
+        help_descriptor = contents.get(f"META-INF/maven/{GROUP}/fixtureprivacylint-maven-plugin/plugin-help.xml")
         if help_descriptor is None:
             reject()
         try:
@@ -904,11 +904,11 @@ def validate_binary(
             reject()
         if (
             help_root.findtext("groupId") != GROUP
-            or help_root.findtext("artifactId") != "fixtureguard-maven-plugin"
+            or help_root.findtext("artifactId") != "fixtureprivacylint-maven-plugin"
             or help_root.findtext("version") != VERSION
         ):
             reject()
-    if artifact == "fixtureguard-cli":
+    if artifact == "fixtureprivacylint-cli":
         if source_root is None or dependency_jar is None:
             reject()
         if contents.get("dev/fixtureguard/cli/artifact-version.txt") != b"1.0.0\n":
@@ -918,20 +918,20 @@ def validate_binary(
             b"Created-By: Maven JAR Plugin 3.5.0\r\n"
             b"Java-Version: 21\r\n"
             b"Build-Jdk-Spec: 21\r\n"
-            b"Main-Class: dev.fixtureguard.cli.FixtureGuardCli\r\n\r\n"
+            b"Main-Class: dev.fixtureguard.cli.FixturePrivacyLintCli\r\n\r\n"
         )
         if contents.get("META-INF/MANIFEST.MF") != expected_manifest:
             reject()
-        core_properties = contents.get(f"META-INF/maven/{GROUP}/fixtureguard-core/pom.properties")
-        expected_core_properties = f"artifactId=fixtureguard-core\ngroupId={GROUP}\nversion={VERSION}\n".encode("ascii")
+        core_properties = contents.get(f"META-INF/maven/{GROUP}/fixtureprivacylint-core/pom.properties")
+        expected_core_properties = f"artifactId=fixtureprivacylint-core\ngroupId={GROUP}\nversion={VERSION}\n".encode("ascii")
         if core_properties != expected_core_properties or embedded_core_pom is None:
             reject()
-        if contents.get(f"META-INF/maven/{GROUP}/fixtureguard-core/pom.xml") != regular_file(
+        if contents.get(f"META-INF/maven/{GROUP}/fixtureprivacylint-core/pom.xml") != regular_file(
             embedded_core_pom, limit=256 * 1024
         ).read_bytes():
             reject()
         required_classes = {
-            "dev/fixtureguard/cli/FixtureGuardCli.class",
+            "dev/fixtureguard/cli/FixturePrivacyLintCli.class",
             "dev/fixtureguard/core/report/CanonicalReportV1.class",
             "dev/fixtureguard/core/report/CanonicalReportV1TextRenderer.class",
             "dev/fixtureguard/core/report/CanonicalReportV1JsonRenderer.class",
@@ -951,10 +951,10 @@ def validate_binary(
             if name not in dependency_contents or contents.get(name) != dependency_contents[name]:
                 reject()
         expected_metadata = {
-            f"META-INF/maven/{GROUP}/fixtureguard-cli/pom.xml",
-            f"META-INF/maven/{GROUP}/fixtureguard-cli/pom.properties",
-            f"META-INF/maven/{GROUP}/fixtureguard-core/pom.xml",
-            f"META-INF/maven/{GROUP}/fixtureguard-core/pom.properties",
+            f"META-INF/maven/{GROUP}/fixtureprivacylint-cli/pom.xml",
+            f"META-INF/maven/{GROUP}/fixtureprivacylint-cli/pom.properties",
+            f"META-INF/maven/{GROUP}/fixtureprivacylint-core/pom.xml",
+            f"META-INF/maven/{GROUP}/fixtureprivacylint-core/pom.properties",
         } | snake_metadata
         actual_metadata = {name for name in contents if name.startswith("META-INF/maven/")}
         if actual_metadata != expected_metadata:
@@ -1026,41 +1026,41 @@ def prepare(build_root, source_root, dependency_jar, layout, github):
     expected_inputs = {
         BASE_PAYLOADS[0]: build_root / "target/flattened-pom.xml",
         BASE_PAYLOADS[1]: build_root / "fixtureguard-core/target/flattened-pom.xml",
-        BASE_PAYLOADS[2]: build_root / f"fixtureguard-core/target/fixtureguard-core-{VERSION}.jar",
-        BASE_PAYLOADS[3]: build_root / f"fixtureguard-core/target/fixtureguard-core-{VERSION}-sources.jar",
-        BASE_PAYLOADS[4]: build_root / f"fixtureguard-core/target/fixtureguard-core-{VERSION}-javadoc.jar",
+        BASE_PAYLOADS[2]: build_root / f"fixtureguard-core/target/fixtureprivacylint-core-{VERSION}.jar",
+        BASE_PAYLOADS[3]: build_root / f"fixtureguard-core/target/fixtureprivacylint-core-{VERSION}-sources.jar",
+        BASE_PAYLOADS[4]: build_root / f"fixtureguard-core/target/fixtureprivacylint-core-{VERSION}-javadoc.jar",
         BASE_PAYLOADS[5]: build_root / "fixtureguard-maven-plugin/target/flattened-pom.xml",
-        BASE_PAYLOADS[6]: build_root / f"fixtureguard-maven-plugin/target/fixtureguard-maven-plugin-{VERSION}.jar",
-        BASE_PAYLOADS[7]: build_root / f"fixtureguard-maven-plugin/target/fixtureguard-maven-plugin-{VERSION}-sources.jar",
-        BASE_PAYLOADS[8]: build_root / f"fixtureguard-maven-plugin/target/fixtureguard-maven-plugin-{VERSION}-javadoc.jar",
+        BASE_PAYLOADS[6]: build_root / f"fixtureguard-maven-plugin/target/fixtureprivacylint-maven-plugin-{VERSION}.jar",
+        BASE_PAYLOADS[7]: build_root / f"fixtureguard-maven-plugin/target/fixtureprivacylint-maven-plugin-{VERSION}-sources.jar",
+        BASE_PAYLOADS[8]: build_root / f"fixtureguard-maven-plugin/target/fixtureprivacylint-maven-plugin-{VERSION}-javadoc.jar",
     }
     for relative, source in expected_inputs.items():
         regular_file(source)
         target = destination(layout, relative)
         shutil.copyfile(source, target)
         os.chmod(target, 0o600)
-    cli_source = regular_file(build_root / f"fixtureguard-cli/target/fixtureguard-cli-{VERSION}.jar")
+    cli_source = regular_file(build_root / f"fixtureguard-cli/target/fixtureprivacylint-cli-{VERSION}.jar")
     cli_pom = regular_file(build_root / "fixtureguard-cli/target/flattened-pom.xml")
-    cli_target = github / f"fixtureguard-cli-{VERSION}.jar"
+    cli_target = github / f"fixtureprivacylint-cli-{VERSION}.jar"
     shutil.copyfile(cli_source, cli_target)
     os.chmod(cli_target, 0o600)
 
-    validate_pom(layout / BASE_PAYLOADS[0], "fixtureguard-parent", "pom", ())
-    validate_pom(layout / BASE_PAYLOADS[1], "fixtureguard-core", "jar", (
+    validate_pom(layout / BASE_PAYLOADS[0], "fixtureprivacylint-parent", "pom", ())
+    validate_pom(layout / BASE_PAYLOADS[1], "fixtureprivacylint-core", "jar", (
         ("org.snakeyaml", "snakeyaml-engine", "3.0.1", "compile"),
     ))
-    validate_pom(layout / BASE_PAYLOADS[5], "fixtureguard-maven-plugin", "maven-plugin", (
-        (GROUP, "fixtureguard-core", VERSION, "compile"),
+    validate_pom(layout / BASE_PAYLOADS[5], "fixtureprivacylint-maven-plugin", "maven-plugin", (
+        (GROUP, "fixtureprivacylint-core", VERSION, "compile"),
         ("org.apache.maven", "maven-plugin-api", "3.9.16", "provided"),
         ("org.apache.maven", "maven-core", "3.9.16", "provided"),
         ("org.apache.maven.plugin-tools", "maven-plugin-annotations", "3.15.2", "provided"),
     ))
     validate_cli_pom(cli_pom)
-    validate_binary(layout / BASE_PAYLOADS[2], "fixtureguard-core", layout / BASE_PAYLOADS[1])
-    validate_binary(layout / BASE_PAYLOADS[6], "fixtureguard-maven-plugin", layout / BASE_PAYLOADS[5])
+    validate_binary(layout / BASE_PAYLOADS[2], "fixtureprivacylint-core", layout / BASE_PAYLOADS[1])
+    validate_binary(layout / BASE_PAYLOADS[6], "fixtureprivacylint-maven-plugin", layout / BASE_PAYLOADS[5])
     validate_binary(
         cli_target,
-        "fixtureguard-cli",
+        "fixtureprivacylint-cli",
         cli_pom,
         layout / BASE_PAYLOADS[1],
         source_root,
@@ -1080,7 +1080,7 @@ def prepare(build_root, source_root, dependency_jar, layout, github):
             checksum_path.write_bytes(checksum)
             os.chmod(checksum_path, 0o600)
     cli_data = cli_target.read_bytes()
-    cli_checksum = github / f"fixtureguard-cli-{VERSION}.jar.sha256"
+    cli_checksum = github / f"fixtureprivacylint-cli-{VERSION}.jar.sha256"
     cli_checksum.write_bytes(
         hashlib.sha256(cli_data).hexdigest().encode("ascii")
         + b"  " + cli_target.name.encode("ascii") + b"\n"
@@ -1113,15 +1113,15 @@ def validate_checksums(layout):
 
 
 def validate_github(github):
-    jar = regular_file(github / f"fixtureguard-cli-{VERSION}.jar")
-    checksum = regular_file(github / f"fixtureguard-cli-{VERSION}.jar.sha256", limit=256)
+    jar = regular_file(github / f"fixtureprivacylint-cli-{VERSION}.jar")
+    checksum = regular_file(github / f"fixtureprivacylint-cli-{VERSION}.jar.sha256", limit=256)
     actual = {path.name for path in github.iterdir() if path.is_file() and not path.is_symlink()}
     expected = {jar.name, checksum.name}
     if actual != expected or any(path.is_symlink() or not path.is_file() for path in github.iterdir()):
         reject()
     line = checksum.read_bytes()
     expected_line = hashlib.sha256(jar.read_bytes()).hexdigest().encode("ascii") + b"  " + jar.name.encode("ascii") + b"\n"
-    if line != expected_line or not re.fullmatch(rb"[0-9a-f]{64}  fixtureguard-cli-1[.]0[.]0[.]jar\n", line):
+    if line != expected_line or not re.fullmatch(rb"[0-9a-f]{64}  fixtureprivacylint-cli-1[.]0[.]0[.]jar\n", line):
         reject()
 
 
@@ -1186,7 +1186,7 @@ def compare(layout_one, github_one, layout_two, github_two):
     for name in unsigned:
         if (layout_one / name).read_bytes() != (layout_two / name).read_bytes():
             reject()
-    github_names = (f"fixtureguard-cli-{VERSION}.jar", f"fixtureguard-cli-{VERSION}.jar.sha256")
+    github_names = (f"fixtureprivacylint-cli-{VERSION}.jar", f"fixtureprivacylint-cli-{VERSION}.jar.sha256")
     for name in github_names:
         if (github_one / name).read_bytes() != (github_two / name).read_bytes():
             reject()
@@ -1310,15 +1310,15 @@ if ! gpg --batch --homedir "$private_root/verify-home" --import "$private_root/p
 fi
 
 base_payloads=(
-  'dev/fixtureguard/fixtureguard-parent/1.0.0/fixtureguard-parent-1.0.0.pom'
-  'dev/fixtureguard/fixtureguard-core/1.0.0/fixtureguard-core-1.0.0.pom'
-  'dev/fixtureguard/fixtureguard-core/1.0.0/fixtureguard-core-1.0.0.jar'
-  'dev/fixtureguard/fixtureguard-core/1.0.0/fixtureguard-core-1.0.0-sources.jar'
-  'dev/fixtureguard/fixtureguard-core/1.0.0/fixtureguard-core-1.0.0-javadoc.jar'
-  'dev/fixtureguard/fixtureguard-maven-plugin/1.0.0/fixtureguard-maven-plugin-1.0.0.pom'
-  'dev/fixtureguard/fixtureguard-maven-plugin/1.0.0/fixtureguard-maven-plugin-1.0.0.jar'
-  'dev/fixtureguard/fixtureguard-maven-plugin/1.0.0/fixtureguard-maven-plugin-1.0.0-sources.jar'
-  'dev/fixtureguard/fixtureguard-maven-plugin/1.0.0/fixtureguard-maven-plugin-1.0.0-javadoc.jar'
+  'io/github/alloysp/fixtureprivacylint-parent/1.0.0/fixtureprivacylint-parent-1.0.0.pom'
+  'io/github/alloysp/fixtureprivacylint-core/1.0.0/fixtureprivacylint-core-1.0.0.pom'
+  'io/github/alloysp/fixtureprivacylint-core/1.0.0/fixtureprivacylint-core-1.0.0.jar'
+  'io/github/alloysp/fixtureprivacylint-core/1.0.0/fixtureprivacylint-core-1.0.0-sources.jar'
+  'io/github/alloysp/fixtureprivacylint-core/1.0.0/fixtureprivacylint-core-1.0.0-javadoc.jar'
+  'io/github/alloysp/fixtureprivacylint-maven-plugin/1.0.0/fixtureprivacylint-maven-plugin-1.0.0.pom'
+  'io/github/alloysp/fixtureprivacylint-maven-plugin/1.0.0/fixtureprivacylint-maven-plugin-1.0.0.jar'
+  'io/github/alloysp/fixtureprivacylint-maven-plugin/1.0.0/fixtureprivacylint-maven-plugin-1.0.0-sources.jar'
+  'io/github/alloysp/fixtureprivacylint-maven-plugin/1.0.0/fixtureprivacylint-maven-plugin-1.0.0-javadoc.jar'
 )
 
 signature_count=0
@@ -1393,9 +1393,9 @@ expected_version="$temporary_root/expected-version"
 printf '%s\n' 'fixtureguard.version.v1 artifactVersion=1.0.0' >"$expected_version"
 for index in one two; do
   if [[ $index == one ]]; then
-    cli_jar="$github_one/fixtureguard-cli-1.0.0.jar"
+    cli_jar="$github_one/fixtureprivacylint-cli-1.0.0.jar"
   else
-    cli_jar="$github_two/fixtureguard-cli-1.0.0.jar"
+    cli_jar="$github_two/fixtureprivacylint-cli-1.0.0.jar"
   fi
   stdout_path="$temporary_root/version-$index.stdout"
   stderr_path="$temporary_root/version-$index.stderr"
@@ -1463,20 +1463,20 @@ if ! mkdir -m 700 -- "$promotion_stage" "$promotion_stage/central" "$promotion_s
   fail artifact
 fi
 if ! cp -- "$archive_two" "$promotion_stage/central/fixtureguard-central-1.0.0.zip" ||
-   ! cp -- "$github_two/fixtureguard-cli-1.0.0.jar" "$promotion_stage/github/fixtureguard-cli-1.0.0.jar" ||
-   ! cp -- "$github_two/fixtureguard-cli-1.0.0.jar.sha256" "$promotion_stage/github/fixtureguard-cli-1.0.0.jar.sha256"; then
+   ! cp -- "$github_two/fixtureprivacylint-cli-1.0.0.jar" "$promotion_stage/github/fixtureprivacylint-cli-1.0.0.jar" ||
+   ! cp -- "$github_two/fixtureprivacylint-cli-1.0.0.jar.sha256" "$promotion_stage/github/fixtureprivacylint-cli-1.0.0.jar.sha256"; then
   fail artifact
 fi
 if ! chmod 755 -- "$promotion_stage" "$promotion_stage/central" "$promotion_stage/github" ||
    ! chmod 644 -- \
       "$promotion_stage/central/fixtureguard-central-1.0.0.zip" \
-      "$promotion_stage/github/fixtureguard-cli-1.0.0.jar" \
-      "$promotion_stage/github/fixtureguard-cli-1.0.0.jar.sha256"; then
+      "$promotion_stage/github/fixtureprivacylint-cli-1.0.0.jar" \
+      "$promotion_stage/github/fixtureprivacylint-cli-1.0.0.jar.sha256"; then
   fail artifact
 fi
 if ! cmp -s -- "$archive_two" "$promotion_stage/central/fixtureguard-central-1.0.0.zip" ||
-   ! cmp -s -- "$github_two/fixtureguard-cli-1.0.0.jar" "$promotion_stage/github/fixtureguard-cli-1.0.0.jar" ||
-   ! cmp -s -- "$github_two/fixtureguard-cli-1.0.0.jar.sha256" "$promotion_stage/github/fixtureguard-cli-1.0.0.jar.sha256"; then
+   ! cmp -s -- "$github_two/fixtureprivacylint-cli-1.0.0.jar" "$promotion_stage/github/fixtureprivacylint-cli-1.0.0.jar" ||
+   ! cmp -s -- "$github_two/fixtureprivacylint-cli-1.0.0.jar.sha256" "$promotion_stage/github/fixtureprivacylint-cli-1.0.0.jar.sha256"; then
   fail artifact
 fi
 if [[ -d $candidate_output ]] && ! rm -rf -- "$candidate_output"; then

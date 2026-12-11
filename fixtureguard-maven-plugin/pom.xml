@@ -5,20 +5,20 @@
   <modelVersion>4.0.0</modelVersion>
 
   <parent>
-    <groupId>dev.fixtureguard</groupId>
-    <artifactId>fixtureguard-parent</artifactId>
+    <groupId>io.github.alloysp</groupId>
+    <artifactId>fixtureprivacylint-parent</artifactId>
     <version>${revision}</version>
     <relativePath>../pom.xml</relativePath>
   </parent>
 
-  <artifactId>fixtureguard-maven-plugin</artifactId>
+  <artifactId>fixtureprivacylint-maven-plugin</artifactId>
   <packaging>maven-plugin</packaging>
-  <name>FixtureGuard Maven Plugin</name>
+  <name>FixturePrivacyLint Maven Plugin</name>
 
   <dependencies>
     <dependency>
-      <groupId>dev.fixtureguard</groupId>
-      <artifactId>fixtureguard-core</artifactId>
+      <groupId>io.github.alloysp</groupId>
+      <artifactId>fixtureprivacylint-core</artifactId>
       <version>${project.version}</version>
     </dependency>
     <dependency>
@@ -53,7 +53,7 @@
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-plugin-plugin</artifactId>
         <configuration>
-          <goalPrefix>fixtureguard</goalPrefix>
+          <goalPrefix>fixtureprivacylint</goalPrefix>
         </configuration>
       </plugin>
       <plugin>

@@ -20,7 +20,7 @@ import org.apache.maven.project.MavenProject;
         requiresDependencyResolution = ResolutionScope.NONE,
         requiresDependencyCollection = ResolutionScope.NONE)
 public final class FixtureGuardCheckMojo extends AbstractMojo {
-    @Parameter(property = "fixtureguard.config")
+    @Parameter(property = "fixtureprivacylint.config")
     private String config;
 
     @Parameter(defaultValue = "${project}", readonly = true, required = true)

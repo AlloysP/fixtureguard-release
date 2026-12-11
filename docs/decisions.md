@@ -6544,6 +6544,10 @@ The existing production documentation guard must bind exactly one D036 section a
 
 The scoped update changes only `AGENTS.md`, `docs/decisions.md`, `scripts/docs-check.sh`, and `scripts/fixtureguard-task-manifest-test.sh`. It does not modify Reusable Prompts, shared SNR source defaults, NAP/OCRP scoring, CEP, any stopped candidate, native Project instructions, settings, product code or CI workflow. Use one draft PR; readying, approval and merge remain separately Human-controlled.
 
+### Amendment of 2026-12-09 (Issue #452)
+
+On 2026-12-09 the Human directly selected three new indicative values: `reliability_margin=LESS_MARGIN:MEDIUM` (previously `LESS_MARGIN:HIGH`), `maintenance_ease=HIGH` (previously `VERY_HIGH`) and `work_completion_speed=HIGH` (previously `VERY_HIGH`). They prospectively supersede the corresponding 2026-12-03 selections in root `AGENTS.md`. All three are explicit Human choices; the two that equal their v1.11.0 source default are not inherited defaults. The 2026-12-03 selections recorded above remain the historical record of that decision. The other thirteen indicative and four operative selections, the source defaults, the SNR-R002 v1.11.0 binding, the absence of `excluded_indicatives` and every boundary above are unchanged, and no later source version is adopted. `LESS_MARGIN:MEDIUM` still limits only optional extra margin above mandatory minima. The amendment changes only the D036 sections of `AGENTS.md` and this record and their directly coupled expectations in `scripts/docs-check.sh` and `scripts/fixtureguard-task-manifest-test.sh`; it installs no native Project Instructions and changes no shared source, scoring, product code or CI workflow.
+
 ## D037 — Versioned D035/CEP-026 B generator compatibility
 
 D037 selects a prospective versioned compatibility route for the Human-selected CEP-026 B direct-task and optional-NAP strategy in Issue #363. This is decision authority, not a generator, renderer, receiver, implementation, migration, test qualification, or activation. The locally adopted CEP baseline remains 1.0.0.
@@ -7690,3 +7694,168 @@ A result qualified under D033 means only that, under the Human-accepted A+B assu
 > Human decision, cumulative assurance for combined activation of D033. I accept, as one combined disclosed assurance loss for first-GA build qualification under D033, the simultaneous effect of D033's reductions A and B with the already accepted losses of D041 (1) to (3), D043 (the two reference snapshots), D044 (a) and (b), D047 L1 to L5, the D049 26-commit interval and D051 N1 to N4, as described in D033's cumulative-assurance section: a compromise of the single accepted Windows 11/WSL2 workstation could alter the source, inputs, builds and evidence of a qualification attempt and defeat the executor-side verification that D051 relies on, while fewer repository-level checks remain that could detect resulting drift. This is the separate competent cumulative-assurance decision that D041, D043, D044 and D047 require, and D048 and D049 reference, before combined activation with D033. It does not cover A14 options 4 or 8, a single public-candidate build, checks skipped under HOLD or any other reduction, waives no retained protection, and grants no readying, merge, qualification, release or GA.
 
 **Integration rule.** D033 must not be integrated until the competent Human has given this text, or an amended text, in a current Human-authored message. Before integration, this section is then updated in the style of D049 and D051: its heading and the status line above say the decision is accepted, and it records the Human's text verbatim, the date and the Issue #345 comment that records it. That update changes the PR head, and D012's merge grant binds the updated head. A merge without that recorded acceptance activates nothing, and D031 remains the operative first-GA build-host policy until D033 is lawfully integrated with it.
+
+## D053 — FixturePrivacyLint entry-point identity successor (Issue #465)
+
+**Status: HUMAN SELECTED — NOT OPERATIVE UNTIL THE PRE-MERGE HUMAN CONFIRMATIONS BELOW ARE RECORDED ON ISSUE #465, LAWFUL MERGE AND AUTHENTICATED MERGED READBACK.** On 2026-12-11 the Human selected option A8 of the Q002/PLAN-03/U2 assessment: rename the product from FixtureGuard to FixturePrivacyLint with a new GitHub-owner Maven namespace, a CLI launch-class simple-name change only, and an in-place rename of the existing public repository. Issue #465 records that selection and requires this dedicated governing successor before any implementation. This decision appends this section and updates one `docs/current-status.md` sequencing entry. It renames nothing and authorizes no implementation, export, repository rename, namespace or account action, publication, readying, merge or issue closure.
+
+### Decision change evidence
+
+#### Previous decision
+
+- D001 names the product `FixtureGuard` and selects `dev.fixtureguard` as both Java package and Maven group.
+- D002 names the modules `fixtureguard-core`, `fixtureguard-cli` and `fixtureguard-maven-plugin`. The implemented POMs use those names, plus `fixtureguard-parent`, as artifact IDs.
+- D007 locks the command forms `fixtureguard check --config fixtureguard.yml` and `fixtureguard version`; D017, D019, D020 and D023 repeat that `fixtureguard` program token.
+- D020 takes the version value from the declared version of the running `dev.fixtureguard:fixtureguard-cli` artifact.
+- D021 makes `fixtureguard.config` the sole Maven user property for `config`. The implemented plugin descriptor uses goal prefix `fixtureguard`.
+- D024 selects the `FixtureGuard 1.0.0` tag annotation and GitHub Release title, the `fixtureguard-cli-1.0.0.jar` asset and its `.sha256` asset, namespace `dev.fixtureguard` proven by control of `fixtureguard.dev`, the `dev.fixtureguard:fixtureguard-{parent,core,maven-plugin}:1.0.0` Central closure, and documented `java -jar fixtureguard-cli-1.0.0.jar` usage.
+- D025 makes `AlloysP/fixtureguard-release` the sole public source, tag, GitHub Release, attestation, source-link and Central SCM identity. Once public, that repository, its public commit and its append-only history are immutable release obligations, and a topology or release-identity change needs a later dedicated decision.
+
+State at registration (`main` `938908985a1777fb2dd7eb4e984d8ffad834aa91`, `AGENTS.md` blob `30b65fe517fc2cf64a11ad3fb1195de8eacc50e3`, authenticated `HOLD`): the sole launch class is `dev.fixtureguard.cli.FixtureGuardCli` and the reactor version is `0.1.0-SNAPSHOT`. `AlloysP/fixtureguard-release` has been public since 2026-12-10 with the single commit `ecddb721a8a8db6bb8135fecea5f3caa63202f02` (version `0.1.0-SNAPSHOT`) and no tag or release; D024 state `PUBLIC_CAPABILITY_VERIFIED` holds for that exact hosted state only. On 2026-12-11 Maven Central had no `dev/fixtureguard` or `io/github/alloysp` path. No candidate is frozen, nothing is signed or published, and there is no GA.
+
+#### Proposed change
+
+The selected entry-point identity is:
+
+| Surface | Before | After D053 |
+| --- | --- | --- |
+| Product and brand name in user-facing text, except the retained identities below | `FixtureGuard` | `FixturePrivacyLint` |
+| Maven group and Central namespace | `dev.fixtureguard`, proven by control of `fixtureguard.dev` | `io.github.alloysp`, proven through the `AlloysP` GitHub user account as Central requires |
+| Parent, core, CLI and Maven-plugin artifact IDs | `fixtureguard-parent`, `fixtureguard-core`, `fixtureguard-cli`, `fixtureguard-maven-plugin` | `fixtureprivacylint-parent`, `fixtureprivacylint-core`, `fixtureprivacylint-cli`, `fixtureprivacylint-maven-plugin` |
+| First public Central closure | `dev.fixtureguard:fixtureguard-{parent,core,maven-plugin}:1.0.0` | `io.github.alloysp:fixtureprivacylint-{parent,core,maven-plugin}:1.0.0` |
+| D020 version source | `dev.fixtureguard:fixtureguard-cli` | `io.github.alloysp:fixtureprivacylint-cli` |
+| GitHub CLI and checksum assets | `fixtureguard-cli-1.0.0.jar`, `fixtureguard-cli-1.0.0.jar.sha256` | `fixtureprivacylint-cli-1.0.0.jar`, `fixtureprivacylint-cli-1.0.0.jar.sha256` |
+| Tag annotation and GitHub Release title | `FixtureGuard 1.0.0` | `FixturePrivacyLint 1.0.0` |
+| Documented CLI usage | `java -jar fixtureguard-cli-1.0.0.jar` | `java -jar fixtureprivacylint-cli-1.0.0.jar` |
+| Notational program token in the D007, D017, D019, D020 and D023 command forms | `fixtureguard` | `fixtureprivacylint` |
+| Maven plugin goal prefix | `fixtureguard` | `fixtureprivacylint` |
+| Maven user property for `config` | `fixtureguard.config` | `fixtureprivacylint.config` |
+| Sole public CLI launch class | `dev.fixtureguard.cli.FixtureGuardCli` | `dev.fixtureguard.cli.FixturePrivacyLintCli` |
+| Public release-source repository | `AlloysP/fixtureguard-release` | the same hosted repository renamed in place to `AlloysP/fixtureprivacylint` |
+| Private development repository | `AlloysP/fixtureguard` | unchanged |
+
+Implemented today: the artifact IDs, CLI JAR name stem, goal prefix, user property, launch class and repository URLs in the POMs. Planned only: the namespace, the Central closure, the `1.0.0` assets and title, and the public repository's name.
+
+The program token names the CLI process in notation only. D024 selects no installed command, and D053 implies none. The argument grammar after the token (`version`, `check --config <path>` and D023's optional `--format`) is unchanged. As D021 and D023 already treat them, example configuration filenames such as `fixtureguard.yml` are illustrative, not defaults, and documentation may change them without semantic effect.
+
+Deliberately retained, and named as such in the migration notice:
+- Java package `dev.fixtureguard` and every other package, type and resource path, including `dev/fixtureguard/cli/artifact-version.txt`;
+- reactor module directory names;
+- the `check` goal and its `config` parameter;
+- the exact `MojoFailureException("FixtureGuard findings detected.")` message;
+- the `fixtureguard.config.v1`, `fixtureguard.waivers.v1`, `fixtureguard.report.v1`, `fixtureguard.text.v1`, `fixtureguard.sarif.v1`, `fixtureguard.version.v1` and `fixtureguard.diagnostic.v1` identities;
+- `fgfp1` and every fingerprint value;
+- the SARIF driver name `FixtureGuard`, `fixtureguard/fgfp/v1`, `fixtureguardSarifMapping` and `fixtureguardWaiverState`;
+- every other internal `fixtureguard`-named identifier, including recovery, provenance, task-manifest, tooling and synthetic integration-test identities such as `dev.fixtureguard.it`;
+- every D013–D023 semantic and byte contract;
+- the first public version `1.0.0`;
+- all historical decisions, evidence, commit messages and Git history, which keep the names they had.
+
+The CLI keeps exactly one runnable entry point. No alias class, relocation POM, parallel old-name artifact or runtime bridge is selected. There is no old-name prohibition, with one exception: no repository named `fixtureguard-release` may be created under `AlloysP` after the rename, because that breaks GitHub's redirect. The `pluginGroups` setting is not required; wherever short-prefix resolution is not guaranteed, documentation shows fully qualified plugin coordinates.
+
+Superseded clauses, and only these:
+- D001's product line and the Maven-group half of its package-and-group line;
+- the program token of the D007, D017, D019, D020 and D023 command forms;
+- D020's version-source artifact;
+- D021's user-property name;
+- in D024, the tag/title, asset, namespace and ownership-proof, Central-coordinate, parent/core artifact-name, documented-usage and `GITHUB_PUBLISHING` title values;
+- in D025, the repository name and the `FixtureGuard 1.0.0` GitHub Release title in its sole-public-source clause.
+
+D025's rule that the exact export commit is the sole D024 source commit is unchanged; it applies, through D025's future release-source update route, to the new approved descendant (see below). Every D024/D025 role of `AlloysP/fixtureguard-release` passes to the same hosted repository under `AlloysP/fixtureprivacylint` after the Human renames it and the rename is read back. D002's module names stay module and directory names; only the artifact IDs change. Every other clause of every decision is unchanged.
+
+From adoption, D053 prevails for the named identities over every same-level text in `AGENTS.md`, `CODEX.md`, `README.md`, `docs/architecture.md`, `docs/milestones/first-ga.md`, `docs/reference/` and `docs/guides/` that restates a superseded value, until the implementation PR updates it. Known instances:
+- `AGENTS.md` "Locked engineering boundaries": user property, launch class, shaded-JAR path and `Main-Class`;
+- every `docs/reference/` file: the D024 summary paragraph at the top and the launch-class, shaded-JAR and `Main-Class` block;
+- `docs/reference/cli.md`, `docs/reference/public-contracts.md` and `docs/reference/configuration-v1.md`: command forms, version-source GAV, JAR name and launch class;
+- `docs/reference/maven-plugin.md`, `docs/reference/public-contracts.md` and `docs/reference/configuration-v1.md`: user property;
+- `docs/architecture.md`: summary paragraph, launch class and JAR, `FixtureGuardCli.main` and user property;
+- `docs/milestones/first-ga.md`: command form, user property, selected public release-source repository and release identities;
+- `README.md`, `CODEX.md`, `docs/guides/get-and-verify.md` and `docs/guides/first-ga-operator-playbook.md`.
+
+Where those texts describe the current implementation, they remain accurate until then. Where they state the old selection, D053 governs.
+
+Public cutover follows the existing routes, in this order, each step under its own separate Human authorization:
+
+1. A separate implementation PR changes the identities above in this repository and is qualified under the then-applicable gates.
+2. The Human approves one exact private source state. The two complete independent source stages that D028 and D030 require produce the new deterministic export. A new private `fixtureguard.release.provenance.v1` record binds it.
+3. As D028 requires, target preflight and creation of one append-only descendant commit of `ecddb721a8a8db6bb8135fecea5f3caa63202f02` form a separate Human-controlled objective. The exported delta and its public-hosted consequences are reviewed as D025 requires for future release-source updates.
+4. The Human renames the hosted repository in place. The observed owner and name, redirect, forks and network relationships, and settings are then read back.
+   - The rename is not a recreation, transfer, fork or history import. D025's empty-start requirement was satisfied when the repository was created on 2026-12-10 and is not imposed again.
+5. The Human authorizes one normal push of the approved descendant. `VISIBILITY_AUDIT_PASSED` and `PUBLIC_CAPABILITY_VERIFIED` are then re-established for the new exact hosted state only by D024/D025's complete audit, or the recheck D025 allows, with the Human's explicit approval of its `PASS`, followed by public-capability verification. The 2026-12-10 states do not transfer to it.
+
+From adoption until step 5 is read back, no candidate freeze, signing, tag, release or publication may use either the old or the new identity.
+
+#### Necessity
+
+The Human selected the new name. D024 and D025 lock the old release identity, and Issue #465 forbids implementation before this successor.
+
+#### Schedule impact
+
+R5 candidate freeze waits for the implementation PR, any qualification the changed POMs require, the new export, the rename and the recheck. The domain prerequisite of the namespace step disappears.
+
+#### Support and maintenance impact
+
+There is one public product name. The legacy-named format identities stay permanently and are documented once. No alias, relocation or migration machinery is maintained.
+
+#### Compatibility or migration impact
+
+**D024.** Semantic Versioning, immutability and the deprecation rule attach to public versions and to deprecations actually selected.
+- No version is public on either channel: Central holds no `dev.fixtureguard` artifact, and the public repository has no tag or release.
+- No deprecation has ever been selected, so the deprecation rule has no operand.
+- D024 makes development versions never public first-GA channel artifacts.
+- Whether the documented direct class-name launch path is a D024-supported invocation is moot: no version exists, and D053 keeps exactly one launch class under the new simple name. Direct Java use of CLI implementation classes is unsupported under D024.
+- Consumer evidence is unresolved: no consumer or integration of the old names is known, and the public repository's stars, forks and clones could not be read from this decision's environment. This is immaterial to D024, because only a public version or a selected deprecation creates an obligation, and only a resolvable artifact binds a consumer to a GAV. The forks and network relationships are read back before the rename (cutover step 4).
+
+The rename therefore changes the future supported surface before any version exists. It breaches no D024 obligation and needs no alias or security exception, and the renamed identity becomes the supported `1.0.0` surface.
+
+**D025.** The repository has been public since 2026-12-10, so the repository, its public commit and its append-only history are immutable release obligations. D053 keeps them: the same hosted repository continues under its new name, commit `ecddb721…` stays reachable and unrewritten, and later content arrives only as an append-only descendant. The repository name and release title are the only changed elements, and this dedicated decision is the later decision D025 requires.
+
+Commit `ecddb721…` ("FixtureGuard 1.0.0 source") was the planned `1.0.0` source: its tracked `0.1.0-SNAPSHOT` version is projected to `1.0.0` at build time under the merged candidate tooling. It was never tagged, frozen or released. Renamed coordinates need new source, so D053 replaces that planned source: the approved descendant from cutover step 3 becomes D024's sole `1.0.0` source commit under D025's future release-source update route. The Human's earlier approval of `ecddb721…` is not transferred to the descendant. The `docs/current-status.md` statement that candidate freeze is next, from the exact public source commit, is updated accordingly.
+
+A concise migration notice tells users of the public development source what changed and what was deliberately retained. A notice is information, not a deprecation waiver.
+
+#### Required test changes
+
+In the implementation PR only:
+- Update the existing tests, guards and pins that bind the old coordinates, filenames, launch class, prefix, property or repository URL.
+- Adapt the #339 own-artifact classifier narrowly to the four new artifact IDs, never to all of `io/github/alloysp/`.
+- Reconcile the #325 owner pins, offline inputs and qualification needs, and the #463 candidate-freeze constants.
+- Keep the synthetic integration-test namespace where appropriate.
+- Add no new checker or rename guard.
+
+#### Required documentation changes
+
+This PR appends this section and updates the `docs/current-status.md` sequencing entry. The implementation PR updates the texts listed above to the new identities and adds the migration notice.
+
+### Naming-rights, namespace and slug evidence
+
+Gathered on 2026-12-11. This is suitability evidence, not legal clearance, and the name is not represented as cleared.
+
+- **Sources.** General web search; the GitHub repository search API for `fixtureprivacylint`, `privacylint` and `"privacy lint"`; the npm registry and the PyPI JSON API for `fixtureprivacylint`, `privacylint` and `privacy-lint`; Justia trademark listings surfaced by web search; Central's namespace, coordinates and 2026-09-08 publisher-tier pages; GitHub's repository-renaming documentation.
+- **Exact name.** No web result, public GitHub repository, npm package or PyPI package named `fixtureprivacylint` was found.
+- **The element `PrivacyLint`.** Six small public GitHub projects use it or `privacy_lint` (2021–2026), each with at most 30 stars. One, created 2026-11-26 under MIT, is a local folder scanner for privacy and security leaks that does not print secrets, a function close to this product's.
+  - No registered `PRIVACYLINT` or `PRIVACY LINT` mark was found in those listings.
+  - The free official registers (USPTO search, EUIPO eSearch, WIPO Global Brand Database) were not reachable from this decision's environment and were not queried.
+  - The earlier naming research behind the Q002 assessment was not available to this decision.
+- **Naming assessment.** The element is descriptive and already in informal use. Distinctiveness is modest, and some confusion risk exists with the close-function project. No registered conflicting mark was identified, so this decision does not judge it a blocking material conflict. Relevant classes are 9 and 42, and exposure is worldwide through GitHub and Maven Central. Accepting this residual risk is the Human's decision.
+- **Namespace.**
+  - Central automatically verifies `io.github.<username>` for an account that signs up with that GitHub user, and otherwise verifies it with a temporary public repository named after a verification key. Organization names are not verified automatically.
+  - `AlloysP` (user ID 60519614) is a GitHub user account owning both repositories.
+  - Not yet verified: the Central account, and the exact namespace form and status the Portal shows.
+  - Central stays free for community open source, and requires Publisher Pro for commercial-nature artifacts from 2026-10-01. D001's posture (no backend, accounts, billing or telemetry) and Apache-2.0 point to community open source.
+  - The `fixtureguard.dev` domain is no longer required.
+- **Slug.** No public `AlloysP/fixtureprivacylint` exists; private existence was not checkable. GitHub redirects web and Git traffic after a rename, except project Pages URLs and action references.
+
+### Pre-merge Human confirmations and integration rule
+
+Before readying, the competent Human confirms in a current Human-authored message:
+
+1. the Central Portal shows namespace `io.github.alloysp` as verified for the Human's own account;
+2. no repository named `fixtureprivacylint` exists under `AlloysP`;
+3. the artifacts are community open source, not of a commercial nature;
+4. acceptance of the naming risk recorded above, either after the Human's own searches of the three free official registers or explicitly without them;
+5. that `ecddb721…` is no longer the planned `1.0.0` source and a new approved descendant replaces it.
+
+If the Portal shows any other namespace form, or the Human finds a material conflict, this decision stops for amendment.
+
+Before readying, the executor records that confirmation verbatim, with its date, as a new Issue #465 comment and reads it back. The PR head does not change, so D012's separate exact readying and merge grants, which may be given in the same message, bind the head they name. A merge without that recorded and read-back confirmation activates nothing. Merging makes D053 effective from authenticated merged readback only. Implementation, export, repository rename, push, audit, signing and publication each keep their own separate Human authorization. D053 grants no qualification, `PASS`, release or GA credit.

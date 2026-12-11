@@ -42,7 +42,9 @@ EVIDENCE_SCHEMA = "fixtureguard.first-ga.java-maven-prerequisites.evidence.v1"
 MANIFEST_PATH = Path(__file__).resolve().with_suffix(".json")
 ONE_HOUR = 3600
 BOOKKEEPING_NAMES = {"_remote.repositories", "resolver-status.properties", "maven-metadata-local.xml"}
-PROJECT_GROUP_PREFIX = "dev/fixtureguard/"
+# The four product artifacts built by this reactor, and the synthetic integration-test group.
+PROJECT_ARTIFACT_PREFIXES = tuple(f"io/github/alloysp/fixtureprivacylint-{name}/"
+                                  for name in ("parent", "core", "cli", "maven-plugin")) + ("dev/fixtureguard/it/",)
 INVOKER_REPOSITORY = Path("fixtureguard-maven-plugin/target/invoker-repository")
 INVOKER_SETUP_LOG = Path("fixtureguard-maven-plugin/target/invoker-projects/setup-descriptor-plugin/build.log")
 INVOKER_PROJECTS = Path("fixtureguard-maven-plugin/src/it")
@@ -364,7 +366,7 @@ def classify(repository: Path, main_pins: dict | None) -> dict:
             central = words[0].lower()
             require(central == sha1_file(path), "closure-checksum")
             closure[rel] = (central, sha256_file(path))
-        elif main_pins is not None and rel.startswith(PROJECT_GROUP_PREFIX):
+        elif main_pins is not None and rel.startswith(PROJECT_ARTIFACT_PREFIXES):
             continue  # built by this reactor and installed by Invoker
         elif main_pins is not None and rel in main_pins and main_pins[rel][1] == sha256_file(path):
             continue  # reactor dependency installed by Invoker from the authenticated main closure
@@ -656,7 +658,7 @@ def controls(manifest: dict, files: dict, source: Path, work: Path, jdk: Path, m
     ok = (code not in (0, PROBE_EXIT) and isolation and all(isolation.values()) and nested.is_file()
           and any(l.startswith("[ERROR]") and "maven-compiler-plugin" in l and "3.15.0" in l
                   for l in nested.read_text(encoding="utf-8", errors="replace").splitlines())
-          and re.search(r"FixtureGuard CLI \.+ SUCCESS", (root / "build.log").read_text(encoding="utf-8",
+          and re.search(r"FixturePrivacyLint CLI \.+ SUCCESS", (root / "build.log").read_text(encoding="utf-8",
                                                                                          errors="replace")))
     lines.append(f"control C3-invoker-repository-gap {'expected-red' if ok else 'WRONG'} owner=invoker-nested-build")
     require(ok, "control-C3")

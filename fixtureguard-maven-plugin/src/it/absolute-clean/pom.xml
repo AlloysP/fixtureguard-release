@@ -8,8 +8,8 @@
   <build>
     <plugins>
       <plugin>
-        <groupId>dev.fixtureguard</groupId>
-        <artifactId>fixtureguard-maven-plugin</artifactId>
+        <groupId>io.github.alloysp</groupId>
+        <artifactId>fixtureprivacylint-maven-plugin</artifactId>
         <version>@project.version@</version>
         <configuration>
           <config>${project.basedir}/fixtureguard.yml</config>

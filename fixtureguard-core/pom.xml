@@ -5,15 +5,15 @@
   <modelVersion>4.0.0</modelVersion>
 
   <parent>
-    <groupId>dev.fixtureguard</groupId>
-    <artifactId>fixtureguard-parent</artifactId>
+    <groupId>io.github.alloysp</groupId>
+    <artifactId>fixtureprivacylint-parent</artifactId>
     <version>${revision}</version>
     <relativePath>../pom.xml</relativePath>
   </parent>
 
-  <artifactId>fixtureguard-core</artifactId>
+  <artifactId>fixtureprivacylint-core</artifactId>
   <packaging>jar</packaging>
-  <name>FixtureGuard Core</name>
+  <name>FixturePrivacyLint Core</name>
 
   <dependencies>
     <dependency>

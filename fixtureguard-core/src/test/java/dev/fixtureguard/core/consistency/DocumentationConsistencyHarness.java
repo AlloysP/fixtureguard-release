@@ -764,8 +764,9 @@ final class DocumentationConsistencyHarness {
             case "dependency-direction" -> requireContains(body, "fixtureguard-core");
             case "supported-extension-inventory" -> require(
                     body.equals(".json .yaml .yml .xml .properties .csv .txt .http .sql\n"));
-            case "historical-command-grammar", "public-form-grammar", "contract-not-installed" ->
+            case "historical-command-grammar", "public-form-grammar" ->
                     requireContains(body, "fixtureguard");
+            case "contract-not-installed" -> requireContains(body, "fixtureprivacylint");
             case "historical-commit-subject" -> require(
                     occurrences(body.substring(0, body.length() - 1), "\n") == 0);
             case "historical-probe-command" -> require(
@@ -786,8 +787,10 @@ final class DocumentationConsistencyHarness {
             case "normative-parameter-with-illustrative-value" ->
                     requireContains(body, "<config>");
             case "illustrative-filename" -> requireContains(body, "fixtureguard.yml");
-            case "normative-property-with-illustrative-value" ->
-                    requireContains(body, "-Dfixtureguard.config");
+            case "normative-property-with-illustrative-value" -> requireContains(body,
+                    row.source().startsWith("docs/decisions.md#")
+                            ? "-Dfixtureguard.config"
+                            : "-Dfixtureprivacylint.config");
             case "exact-exception-template" -> requireContains(body, "MojoFailureException");
             case "argument-array-grammar" -> requireContains(body, "check, --config");
             case "implemented-topology" -> requireContains(body, "fixtureguard-core");
@@ -823,23 +826,31 @@ final class DocumentationConsistencyHarness {
                 "Implementation, tests, guards, and CI are evidence; they do not create authority or override those sources",
                 "a fail-closed reconciliation defect: stop, preserve the higher authority",
                 "never authenticates its containing commit as the authoritative repository head",
-                "Repository-local tooling implements only D024's credential-free, non-live candidate assembly and validation slice from real reactor products",
+                "The Issue #140 candidate tool implements only D024's credential-free, non-live candidate assembly and validation slice from real reactor products",
                 "Issue #323 implements D028's deterministic manifest/tree identities, exact approved-source byte and mode preservation, bounded private provenance construction, and an independent read-only verifier",
                 "Focused qualification uses only synthetic source repositories and establishes this component only",
                 "Issue #324 implements the bounded D030 staging-attempt lifecycle owner for paired fresh roots, permanent abandonment and replacement, lifecycle-local evidence, and accepted-evidence custody",
                 "It consumes Issue #323's interfaces, performs no stage-acceptance decision, and authorizes no physical cleanup",
-                "No release-target preflight, public-source commit creation, or push operation is implemented; these remain a separate Human-controlled objective",
-                "Production private-source nomination, source export, accepted staging export, and public-source commit remain unperformed or unestablished",
+                "Issue #463 implements the D024/D025 candidate-freeze tooling owner",
+                "Its build step authenticates its inputs, compares the complete candidate-build closure with committed pins, and compares two offline sandboxed builds of an exact public source commit byte for byte into an unsigned inventory",
+                "Its signing step is started by no other step and is for the Human key custodian to run with the Human's own GnuPG. Its verify-and-seal step uses the public key and no private key material",
+                "The tooling never generates, imports, exports, reads, or stores a private key or passphrase; its tests use only transient synthetic keys",
+                "No candidate-build D033 attempt, real-key signature, or frozen candidate exists, and the tooling establishes no D024 transition",
+                "No release-target preflight, public-source commit creation, or push tooling is implemented; each such operation remains a separate Human-controlled action",
+                "Issue #458 performed the release-target preflight, the public-source commit `ecddb721a8a8db6bb8135fecea5f3caa63202f02` with tree `30deda8c70b27a4b05be2ea438eb010702445986`",
                 "Live release/channel preparation, real signing, publication, migration, and external commercial, client, or large-corpus validation remain unperformed",
                 "The D027 Issue #152 recovery lifecycle and the subsequent reconciliation are complete",
                 "D028 is adopted authority. Issue #148 completed only the D025 release-repository creation prerequisite",
                 "Its bounded creation-time evidence recorded private visibility, a genuinely empty repository, and no imported Git or hosted history within that operation's evidence scope",
-                "The later complete visibility/privacy audit was not performed",
+                "On 2026-12-10 the Human approved audit `PASS` for the hosted state of `AlloysP/fixtureguard-release` at commit `ecddb721a8a8db6bb8135fecea5f3caa63202f02`; Issue #454 record 7584218831 holds the audit and record 7584295754 holds that decision",
+                "On 2026-12-10 at 13:23:29 UTC one visibility change made `AlloysP/fixtureguard-release` public; Issue #460 record 7587434575 holds the pre-action state and record 7587565610 holds the change and its readback",
+                "No explicit build-attestation capability was proven: D040 (A6.5) retired it as a prerequisite of this state, although the historical D024 and D025 text still names it",
+                "No automatic release attestation exists before publication",
                 "CEP-006 is repository-local evidence grounded in the superior ordinary-repair authority in `AGENTS.md`; CEP-016 remains the bounded backup exception",
-                "D024 remains `UNPREPARED`. The development repository remains private. Issue #148 completed only the D025 release-repository creation prerequisite",
-                "The later complete visibility/privacy audit remains unperformed, and no audit `PASS` is established",
-                "The checked-in default reactor, artifacts, and ordinary `fixtureguard version` output remain `0.1.0-SNAPSHOT`",
-                "No visibility audit, public-capability transition, candidate freeze, real credential or key, tag, hosted release or asset upload, attestation, Central deployment or publication, external validation, audit `PASS`, release declaration, readiness, or GA transition is established",
+                "The D024 release state is `PUBLIC_CAPABILITY_VERIFIED` for the exact release-repository state read back on 2026-12-10 and for no other state. The development repository remains private",
+                "This state authorizes no later step",
+                "The checked-in default reactor, artifacts, and ordinary `fixtureprivacylint version` output remain `0.1.0-SNAPSHOT`",
+                "No candidate freeze, real credential or key, tag, hosted release or asset upload, attestation, Central deployment or publication, external validation, release declaration, readiness, or GA transition is established",
                 "Repository creation does not establish release, publication, audit, readiness, or GA status",
                 "Repository-local or hosted-CI success likewise does not establish those states")) {
             requireContains(normalizedCurrentStatus, required);
@@ -888,11 +899,11 @@ final class DocumentationConsistencyHarness {
 
         String cli = document("docs/reference/cli.md");
         requireContains(cli,
-                "fixtureguard check --config fixtureguard.yml\n"
-                        + "fixtureguard check --config fixtureguard.yml --format text\n"
-                        + "fixtureguard check --config fixtureguard.yml --format json\n"
-                        + "fixtureguard check --config fixtureguard.yml --format sarif\n"
-                        + "fixtureguard version\n");
+                "fixtureprivacylint check --config fixtureguard.yml\n"
+                        + "fixtureprivacylint check --config fixtureguard.yml --format text\n"
+                        + "fixtureprivacylint check --config fixtureguard.yml --format json\n"
+                        + "fixtureprivacylint check --config fixtureguard.yml --format sarif\n"
+                        + "fixtureprivacylint version\n");
         requireContains(cli,
                 "malformed-usage\ninvalid-configuration\ninvalid-waiver\n"
                         + "unavailable-input\ninvalid-input\nunsupported-input\n"
@@ -902,7 +913,7 @@ final class DocumentationConsistencyHarness {
 
         String maven = document("docs/reference/maven-plugin.md");
         requireContains(maven, "The sole first-GA Maven goal is `check`");
-        requireContains(maven, "sole Maven user property is `fixtureguard.config`");
+        requireContains(maven, "sole Maven user property is `fixtureprivacylint.config`");
         requireContains(maven, "calls Maven `Log.info` exactly once");
         requireContains(maven, "The plugin must not depend on `fixtureguard-cli`");
         requireContains(maven, "Maven remains D019 text-only");

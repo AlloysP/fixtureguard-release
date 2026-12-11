@@ -704,7 +704,7 @@ public final class GlobalRawValueLeakageEvidenceTest {
             command.add("-Dfixtureguard.test.unrelated=" + marker);
             command.add("-cp");
             command.add(configuredClasspath);
-            command.add("dev.fixtureguard.cli.FixtureGuardCli");
+            command.add("dev.fixtureguard.cli.FixturePrivacyLintCli");
             command.addAll(List.of(arguments));
 
             ProcessBuilder builder = new ProcessBuilder(command);

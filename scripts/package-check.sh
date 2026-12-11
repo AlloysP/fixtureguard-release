@@ -33,7 +33,7 @@ emit_failure() {
 
   case "$public_path" in
     scripts/package-check.sh | pom.xml | fixtureguard-cli/pom.xml | LICENSE | \
-      fixtureguard-cli/target/fixtureguard-cli-0.1.0-SNAPSHOT.jar)
+      fixtureguard-cli/target/fixtureprivacylint-cli-0.1.0-SNAPSHOT.jar)
       ;;
     *)
       public_path="scripts/package-check.sh"
@@ -131,7 +131,7 @@ for required_command in cmp cp env java mktemp mkdir python3 rm; do
   fi
 done
 
-primary_artifact="$repository_root/fixtureguard-cli/target/fixtureguard-cli-0.1.0-SNAPSHOT.jar"
+primary_artifact="$repository_root/fixtureguard-cli/target/fixtureprivacylint-cli-0.1.0-SNAPSHOT.jar"
 
 if ! temporary_root="$(mktemp -d 2>/dev/null)"; then
   fail "environment-failure" "scripts/package-check.sh"
@@ -187,7 +187,7 @@ if ! cp -- "$privacy_inventory" "$privacy_positive_control" >/dev/null 2>&1; the
 fi
 if assert_privacy_absent "$privacy_positive_control"; then
   fail "runtime-contract-failure" \
-    "fixtureguard-cli/target/fixtureguard-cli-0.1.0-SNAPSHOT.jar"
+    "fixtureguard-cli/target/fixtureprivacylint-cli-0.1.0-SNAPSHOT.jar"
 fi
 if ! rm -- "$privacy_positive_control" >/dev/null 2>&1; then
   fail "environment-failure" "scripts/package-check.sh"
@@ -197,7 +197,7 @@ prior_artifact="$temporary_root/prior-primary.jar"
 if [[ -f "$primary_artifact" && ! -L "$primary_artifact" ]]; then
   if ! cp -- "$primary_artifact" "$prior_artifact" >/dev/null 2>&1; then
     fail "environment-failure" \
-      "fixtureguard-cli/target/fixtureguard-cli-0.1.0-SNAPSHOT.jar"
+      "fixtureguard-cli/target/fixtureprivacylint-cli-0.1.0-SNAPSHOT.jar"
   fi
   restore_artifact="$prior_artifact"
 fi
@@ -232,7 +232,7 @@ run_clean_package() {
         -L "$primary_artifact" ||
         ! -s "$primary_artifact" ]]; then
     fail "artifact-failure" \
-      "fixtureguard-cli/target/fixtureguard-cli-0.1.0-SNAPSHOT.jar"
+      "fixtureguard-cli/target/fixtureprivacylint-cli-0.1.0-SNAPSHOT.jar"
   fi
 }
 
@@ -242,20 +242,20 @@ second_artifact="$temporary_root/second-primary.jar"
 run_clean_package "$temporary_root/first-build.log"
 if ! cp -- "$primary_artifact" "$first_artifact" >/dev/null 2>&1; then
   fail "artifact-failure" \
-    "fixtureguard-cli/target/fixtureguard-cli-0.1.0-SNAPSHOT.jar"
+    "fixtureguard-cli/target/fixtureprivacylint-cli-0.1.0-SNAPSHOT.jar"
 fi
 restore_artifact="$first_artifact"
 
 run_clean_package "$temporary_root/second-build.log"
 if ! cp -- "$primary_artifact" "$second_artifact" >/dev/null 2>&1; then
   fail "artifact-failure" \
-    "fixtureguard-cli/target/fixtureguard-cli-0.1.0-SNAPSHOT.jar"
+    "fixtureguard-cli/target/fixtureprivacylint-cli-0.1.0-SNAPSHOT.jar"
 fi
 restore_artifact="$second_artifact"
 
 if ! cmp -s -- "$first_artifact" "$second_artifact"; then
   fail "reproducibility-failure" \
-    "fixtureguard-cli/target/fixtureguard-cli-0.1.0-SNAPSHOT.jar"
+    "fixtureguard-cli/target/fixtureprivacylint-cli-0.1.0-SNAPSHOT.jar"
 fi
 
 if ! python3 - "$first_artifact" "$second_artifact" \
@@ -280,7 +280,7 @@ if not hmac.compare_digest(digest(sys.argv[1]), digest(sys.argv[2])):
 PY
 then
   fail "reproducibility-failure" \
-    "fixtureguard-cli/target/fixtureguard-cli-0.1.0-SNAPSHOT.jar"
+    "fixtureguard-cli/target/fixtureprivacylint-cli-0.1.0-SNAPSHOT.jar"
 fi
 
 if ! python3 - "$second_artifact" "$repository_root" \
@@ -315,10 +315,10 @@ approved_timestamps = {
 }
 
 allowed_maven_metadata = {
-    "META-INF/maven/dev.fixtureguard/fixtureguard-cli/pom.xml",
-    "META-INF/maven/dev.fixtureguard/fixtureguard-cli/pom.properties",
-    "META-INF/maven/dev.fixtureguard/fixtureguard-core/pom.xml",
-    "META-INF/maven/dev.fixtureguard/fixtureguard-core/pom.properties",
+    "META-INF/maven/io.github.alloysp/fixtureprivacylint-cli/pom.xml",
+    "META-INF/maven/io.github.alloysp/fixtureprivacylint-cli/pom.properties",
+    "META-INF/maven/io.github.alloysp/fixtureprivacylint-core/pom.xml",
+    "META-INF/maven/io.github.alloysp/fixtureprivacylint-core/pom.properties",
     "META-INF/maven/org.snakeyaml/snakeyaml-engine/pom.xml",
     "META-INF/maven/org.snakeyaml/snakeyaml-engine/pom.properties",
 }
@@ -481,7 +481,7 @@ try:
             ("Created-By", "Maven JAR Plugin 3.5.0"),
             ("Java-Version", "21"),
             ("Build-Jdk-Spec", "21"),
-            ("Main-Class", "dev.fixtureguard.cli.FixtureGuardCli"),
+            ("Main-Class", "dev.fixtureguard.cli.FixturePrivacyLintCli"),
         ]
         if attributes != expected_attributes:
             reject()
@@ -490,7 +490,7 @@ try:
         if any(key.lower() == "class-path" for key, _ in attributes):
             reject()
 
-        if names.count("dev/fixtureguard/cli/FixtureGuardCli.class") != 1:
+        if names.count("dev/fixtureguard/cli/FixturePrivacyLintCli.class") != 1:
             reject()
         if names.count("dev/fixtureguard/cli/artifact-version.txt") != 1:
             reject()
@@ -597,17 +597,17 @@ except (BadZipFile, KeyError, OSError, ValueError):
 PY
 then
   fail "archive-failure" \
-    "fixtureguard-cli/target/fixtureguard-cli-0.1.0-SNAPSHOT.jar"
+    "fixtureguard-cli/target/fixtureprivacylint-cli-0.1.0-SNAPSHOT.jar"
 fi
 
 runtime_directory="$temporary_root/runtime"
-runtime_artifact="$runtime_directory/fixtureguard-cli-0.1.0-SNAPSHOT.jar"
+runtime_artifact="$runtime_directory/fixtureprivacylint-cli-0.1.0-SNAPSHOT.jar"
 if ! mkdir -p -- "$runtime_directory/fixtures" >/dev/null 2>&1; then
   fail "environment-failure" "scripts/package-check.sh"
 fi
 if ! cp -- "$second_artifact" "$runtime_artifact" >/dev/null 2>&1; then
   fail "artifact-failure" \
-    "fixtureguard-cli/target/fixtureguard-cli-0.1.0-SNAPSHOT.jar"
+    "fixtureguard-cli/target/fixtureprivacylint-cli-0.1.0-SNAPSHOT.jar"
 fi
 
 if ! python3 - "$runtime_directory" \
@@ -618,12 +618,12 @@ from pathlib import Path
 
 directory = Path(sys.argv[1])
 jars = sorted(path.name for path in directory.iterdir() if path.suffix == ".jar")
-if jars != ["fixtureguard-cli-0.1.0-SNAPSHOT.jar"]:
+if jars != ["fixtureprivacylint-cli-0.1.0-SNAPSHOT.jar"]:
     raise SystemExit(1)
 PY
 then
   fail "artifact-failure" \
-    "fixtureguard-cli/target/fixtureguard-cli-0.1.0-SNAPSHOT.jar"
+    "fixtureguard-cli/target/fixtureprivacylint-cli-0.1.0-SNAPSHOT.jar"
 fi
 
 write_literal() {
@@ -758,7 +758,7 @@ run_vector() {
           -u _JAVA_OPTIONS \
           java \
             -jar \
-            fixtureguard-cli-0.1.0-SNAPSHOT.jar \
+            fixtureprivacylint-cli-0.1.0-SNAPSHOT.jar \
             "$@"
     ) >"$actual_stdout" 2>"$actual_stderr"
   } 2>/dev/null; then
@@ -771,7 +771,7 @@ run_vector() {
     ! cmp -s -- "$actual_stdout" "$expected_stdout" ||
     ! cmp -s -- "$actual_stderr" "$expected_stderr"; then
     fail "runtime-contract-failure" \
-      "fixtureguard-cli/target/fixtureguard-cli-0.1.0-SNAPSHOT.jar"
+      "fixtureguard-cli/target/fixtureprivacylint-cli-0.1.0-SNAPSHOT.jar"
   fi
 }
 
@@ -918,12 +918,12 @@ if ! assert_privacy_absent \
   "$temporary_root"/*.stderr \
   "$temporary_root"/*.log; then
   fail "runtime-contract-failure" \
-    "fixtureguard-cli/target/fixtureguard-cli-0.1.0-SNAPSHOT.jar"
+    "fixtureguard-cli/target/fixtureprivacylint-cli-0.1.0-SNAPSHOT.jar"
 fi
 
 if ! cp -- "$second_artifact" "$primary_artifact" >/dev/null 2>&1; then
   fail "artifact-failure" \
-    "fixtureguard-cli/target/fixtureguard-cli-0.1.0-SNAPSHOT.jar"
+    "fixtureguard-cli/target/fixtureprivacylint-cli-0.1.0-SNAPSHOT.jar"
 fi
 
 if ! rm -rf -- "$temporary_root" >/dev/null 2>&1; then

@@ -26,7 +26,7 @@ import org.xml.sax.SAXException;
 /** Privacy-safe structural assertions shared by the real-Maven Invoker cases. */
 public final class InvokerAssertions {
     private static final Pattern EXECUTION = Pattern.compile(
-            "(?m)^\\[INFO] --- fixtureguard:[^: ]+:check \\([^)]*\\) @ ([^ ]+) ---$");
+            "(?m)^\\[INFO] --- fixtureprivacylint:[^: ]+:check \\([^)]*\\) @ ([^ ]+) ---$");
     private static final Pattern DESCRIPTOR_PROBE_EXECUTION = Pattern.compile(
             "(?m)^\\[INFO] --- descriptor-probe:[^: ]+:probe \\([^)]*\\) @ ([^ ]+) ---$");
     private static final Pattern D019_LINE = Pattern.compile(
@@ -402,7 +402,7 @@ public final class InvokerAssertions {
             NodeList plugins = project.getElementsByTagNameNS("*", "plugin");
             for (int pluginIndex = 0; pluginIndex < plugins.getLength(); pluginIndex++) {
                 Element plugin = (Element) plugins.item(pluginIndex);
-                if (!"fixtureguard-maven-plugin".equals(
+                if (!"fixtureprivacylint-maven-plugin".equals(
                         directChildText(plugin, "artifactId"))) {
                     continue;
                 }

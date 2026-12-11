@@ -5,14 +5,14 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
 
-  <groupId>dev.fixtureguard</groupId>
-  <artifactId>fixtureguard-parent</artifactId>
+  <groupId>io.github.alloysp</groupId>
+  <artifactId>fixtureprivacylint-parent</artifactId>
   <version>${revision}</version>
   <packaging>pom</packaging>
 
-  <name>FixtureGuard Parent</name>
-  <description>Java 21 build for the local-first FixtureGuard checker.</description>
-  <url>https://github.com/AlloysP/fixtureguard-release</url>
+  <name>FixturePrivacyLint Parent</name>
+  <description>Java 21 build for the local-first FixturePrivacyLint checker.</description>
+  <url>https://github.com/AlloysP/fixtureprivacylint</url>
 
   <developers>
     <developer>
@@ -33,9 +33,9 @@
   <scm child.scm.connection.inherit.append.path="false"
        child.scm.developerConnection.inherit.append.path="false"
        child.scm.url.inherit.append.path="false">
-    <connection>scm:git:https://github.com/AlloysP/fixtureguard-release.git</connection>
-    <developerConnection>scm:git:ssh://git@github.com/AlloysP/fixtureguard-release.git</developerConnection>
-    <url>https://github.com/AlloysP/fixtureguard-release</url>
+    <connection>scm:git:https://github.com/AlloysP/fixtureprivacylint.git</connection>
+    <developerConnection>scm:git:ssh://git@github.com/AlloysP/fixtureprivacylint.git</developerConnection>
+    <url>https://github.com/AlloysP/fixtureprivacylint</url>
   </scm>
 
   <modules>
@@ -181,7 +181,7 @@
               <rules>
                 <requireJavaVersion>
                   <version>[21,22)</version>
-                  <message>FixtureGuard requires Java 21.</message>
+                  <message>FixturePrivacyLint requires Java 21.</message>
                 </requireJavaVersion>
                 <requireProperty>
                   <property>java.specification.version</property>
@@ -190,7 +190,7 @@
                 </requireProperty>
                 <requireMavenVersion>
                   <version>[3.9.0,3.10.0)</version>
-                  <message>FixtureGuard requires Maven 3.9.x.</message>
+                  <message>FixturePrivacyLint requires Maven 3.9.x.</message>
                 </requireMavenVersion>
                 <requireProperty>
                   <property>maven.version</property>

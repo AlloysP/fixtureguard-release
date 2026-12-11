@@ -97,18 +97,18 @@ validator = Path(sys.argv[1])
 root = Path(sys.argv[2])
 root.mkdir(mode=0o700)
 VERSION = "1.0.0"
-GROUP = "dev.fixtureguard"
-PREFIX = "dev/fixtureguard"
+GROUP = "io.github.alloysp"
+PREFIX = "io/github/alloysp"
 BASE = (
-    f"{PREFIX}/fixtureguard-parent/{VERSION}/fixtureguard-parent-{VERSION}.pom",
-    f"{PREFIX}/fixtureguard-core/{VERSION}/fixtureguard-core-{VERSION}.pom",
-    f"{PREFIX}/fixtureguard-core/{VERSION}/fixtureguard-core-{VERSION}.jar",
-    f"{PREFIX}/fixtureguard-core/{VERSION}/fixtureguard-core-{VERSION}-sources.jar",
-    f"{PREFIX}/fixtureguard-core/{VERSION}/fixtureguard-core-{VERSION}-javadoc.jar",
-    f"{PREFIX}/fixtureguard-maven-plugin/{VERSION}/fixtureguard-maven-plugin-{VERSION}.pom",
-    f"{PREFIX}/fixtureguard-maven-plugin/{VERSION}/fixtureguard-maven-plugin-{VERSION}.jar",
-    f"{PREFIX}/fixtureguard-maven-plugin/{VERSION}/fixtureguard-maven-plugin-{VERSION}-sources.jar",
-    f"{PREFIX}/fixtureguard-maven-plugin/{VERSION}/fixtureguard-maven-plugin-{VERSION}-javadoc.jar",
+    f"{PREFIX}/fixtureprivacylint-parent/{VERSION}/fixtureprivacylint-parent-{VERSION}.pom",
+    f"{PREFIX}/fixtureprivacylint-core/{VERSION}/fixtureprivacylint-core-{VERSION}.pom",
+    f"{PREFIX}/fixtureprivacylint-core/{VERSION}/fixtureprivacylint-core-{VERSION}.jar",
+    f"{PREFIX}/fixtureprivacylint-core/{VERSION}/fixtureprivacylint-core-{VERSION}-sources.jar",
+    f"{PREFIX}/fixtureprivacylint-core/{VERSION}/fixtureprivacylint-core-{VERSION}-javadoc.jar",
+    f"{PREFIX}/fixtureprivacylint-maven-plugin/{VERSION}/fixtureprivacylint-maven-plugin-{VERSION}.pom",
+    f"{PREFIX}/fixtureprivacylint-maven-plugin/{VERSION}/fixtureprivacylint-maven-plugin-{VERSION}.jar",
+    f"{PREFIX}/fixtureprivacylint-maven-plugin/{VERSION}/fixtureprivacylint-maven-plugin-{VERSION}-sources.jar",
+    f"{PREFIX}/fixtureprivacylint-maven-plugin/{VERSION}/fixtureprivacylint-maven-plugin-{VERSION}-javadoc.jar",
 )
 positives = 0
 expected_red = 0
@@ -155,18 +155,18 @@ def write_zip(path, files, *, compression=zipfile.ZIP_STORED, timestamp=(2026, 7
 
 metadata = """
   <name>{name}</name>
-  <description>Java 21 build for the local-first FixtureGuard checker.</description>
-  <url>https://github.com/AlloysP/fixtureguard-release</url>
+  <description>Java 21 build for the local-first FixturePrivacyLint checker.</description>
+  <url>https://github.com/AlloysP/fixtureprivacylint</url>
   <licenses><license><name>Apache License, Version 2.0</name><url>https://www.apache.org/licenses/LICENSE-2.0.txt</url><distribution>repo</distribution></license></licenses>
   <developers><developer><id>AlloysP</id><name>AlloysP</name><url>https://github.com/AlloysP</url></developer></developers>
-  <scm><connection>scm:git:https://github.com/AlloysP/fixtureguard-release.git</connection><developerConnection>scm:git:ssh://git@github.com/AlloysP/fixtureguard-release.git</developerConnection><url>https://github.com/AlloysP/fixtureguard-release</url></scm>
+  <scm><connection>scm:git:https://github.com/AlloysP/fixtureprivacylint.git</connection><developerConnection>scm:git:ssh://git@github.com/AlloysP/fixtureprivacylint.git</developerConnection><url>https://github.com/AlloysP/fixtureprivacylint</url></scm>
 """
 
 
 def pom(artifact, packaging, dependencies="", parent=False):
     parent_xml = ""
     if parent:
-        parent_xml = f"<parent><groupId>{GROUP}</groupId><artifactId>fixtureguard-parent</artifactId><version>{VERSION}</version></parent>"
+        parent_xml = f"<parent><groupId>{GROUP}</groupId><artifactId>fixtureprivacylint-parent</artifactId><version>{VERSION}</version></parent>"
     return (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<project xmlns="http://maven.apache.org/POM/4.0.0">'
@@ -175,10 +175,10 @@ def pom(artifact, packaging, dependencies="", parent=False):
         + f'<groupId>{GROUP}</groupId><artifactId>{artifact}</artifactId><version>{VERSION}</version>'
         + f'<packaging>{packaging}</packaging>'
         + metadata.format(name={
-            "fixtureguard-parent": "FixtureGuard Parent",
-            "fixtureguard-core": "FixtureGuard Core",
-            "fixtureguard-maven-plugin": "FixtureGuard Maven Plugin",
-            "fixtureguard-cli": "FixtureGuard CLI",
+            "fixtureprivacylint-parent": "FixturePrivacyLint Parent",
+            "fixtureprivacylint-core": "FixturePrivacyLint Core",
+            "fixtureprivacylint-maven-plugin": "FixturePrivacyLint Maven Plugin",
+            "fixtureprivacylint-cli": "FixturePrivacyLint CLI",
         }[artifact])
         + dependencies
         + '</project>\n'
@@ -190,7 +190,7 @@ core_dependencies = """
 """
 plugin_dependencies = """
 <dependencies>
-<dependency><groupId>dev.fixtureguard</groupId><artifactId>fixtureguard-core</artifactId><version>1.0.0</version><scope>compile</scope></dependency>
+<dependency><groupId>io.github.alloysp</groupId><artifactId>fixtureprivacylint-core</artifactId><version>1.0.0</version><scope>compile</scope></dependency>
 <dependency><groupId>org.apache.maven</groupId><artifactId>maven-plugin-api</artifactId><version>3.9.16</version><scope>provided</scope></dependency>
 <dependency><groupId>org.apache.maven</groupId><artifactId>maven-core</artifactId><version>3.9.16</version><scope>provided</scope></dependency>
 <dependency><groupId>org.apache.maven.plugin-tools</groupId><artifactId>maven-plugin-annotations</artifactId><version>3.15.2</version><scope>provided</scope></dependency>
@@ -222,28 +222,28 @@ def create_fixture(destination):
     (build / "fixtureguard-core/target").mkdir(parents=True)
     (build / "fixtureguard-maven-plugin/target").mkdir(parents=True)
     (build / "fixtureguard-cli/target").mkdir(parents=True)
-    (build / "target/flattened-pom.xml").write_bytes(pom("fixtureguard-parent", "pom"))
-    core_pom = pom("fixtureguard-core", "jar", core_dependencies, parent=True)
-    plugin_pom = pom("fixtureguard-maven-plugin", "maven-plugin", plugin_dependencies, parent=True)
-    cli_dependencies = "<dependencies><dependency><groupId>dev.fixtureguard</groupId><artifactId>fixtureguard-core</artifactId><version>1.0.0</version><scope>compile</scope></dependency></dependencies>"
-    cli_pom = pom("fixtureguard-cli", "jar", cli_dependencies, parent=True)
+    (build / "target/flattened-pom.xml").write_bytes(pom("fixtureprivacylint-parent", "pom"))
+    core_pom = pom("fixtureprivacylint-core", "jar", core_dependencies, parent=True)
+    plugin_pom = pom("fixtureprivacylint-maven-plugin", "maven-plugin", plugin_dependencies, parent=True)
+    cli_dependencies = "<dependencies><dependency><groupId>io.github.alloysp</groupId><artifactId>fixtureprivacylint-core</artifactId><version>1.0.0</version><scope>compile</scope></dependency></dependencies>"
+    cli_pom = pom("fixtureprivacylint-cli", "jar", cli_dependencies, parent=True)
     (build / "fixtureguard-core/target/flattened-pom.xml").write_bytes(core_pom)
     (build / "fixtureguard-maven-plugin/target/flattened-pom.xml").write_bytes(plugin_pom)
     (build / "fixtureguard-cli/target/flattened-pom.xml").write_bytes(cli_pom)
     manifest = b"Manifest-Version: 1.0\r\nCreated-By: synthetic\r\n\r\n"
-    write_zip(build / f"fixtureguard-core/target/fixtureguard-core-{VERSION}.jar", {
+    write_zip(build / f"fixtureguard-core/target/fixtureprivacylint-core-{VERSION}.jar", {
         "META-INF/MANIFEST.MF": manifest,
-        "META-INF/maven/dev.fixtureguard/fixtureguard-core/pom.xml": core_pom,
-        "META-INF/maven/dev.fixtureguard/fixtureguard-core/pom.properties": properties("fixtureguard-core"),
+        "META-INF/maven/io.github.alloysp/fixtureprivacylint-core/pom.xml": core_pom,
+        "META-INF/maven/io.github.alloysp/fixtureprivacylint-core/pom.properties": properties("fixtureprivacylint-core"),
         "dev/fixtureguard/core/report/CanonicalReportV1.class": b"synthetic-core-class",
     })
-    descriptor = b"""<plugin><groupId>dev.fixtureguard</groupId><artifactId>fixtureguard-maven-plugin</artifactId><version>1.0.0</version><mojos><mojo><goal>check</goal><parameters><parameter><name>config</name><type>java.lang.String</type><required>false</required><editable>true</editable><description/></parameter><parameter><name>project</name><type>org.apache.maven.project.MavenProject</type><required>true</required><editable>false</editable><description/></parameter></parameters><configuration><config implementation="java.lang.String">${fixtureguard.config}</config><project implementation="org.apache.maven.project.MavenProject" default-value="${project}"/></configuration></mojo></mojos><dependencies><dependency><groupId>dev.fixtureguard</groupId><artifactId>fixtureguard-core</artifactId><type>jar</type><version>1.0.0</version></dependency><dependency><groupId>org.snakeyaml</groupId><artifactId>snakeyaml-engine</artifactId><type>jar</type><version>3.0.1</version></dependency></dependencies></plugin>"""
-    write_zip(build / f"fixtureguard-maven-plugin/target/fixtureguard-maven-plugin-{VERSION}.jar", {
+    descriptor = b"""<plugin><groupId>io.github.alloysp</groupId><artifactId>fixtureprivacylint-maven-plugin</artifactId><version>1.0.0</version><mojos><mojo><goal>check</goal><parameters><parameter><name>config</name><type>java.lang.String</type><required>false</required><editable>true</editable><description/></parameter><parameter><name>project</name><type>org.apache.maven.project.MavenProject</type><required>true</required><editable>false</editable><description/></parameter></parameters><configuration><config implementation="java.lang.String">${fixtureprivacylint.config}</config><project implementation="org.apache.maven.project.MavenProject" default-value="${project}"/></configuration></mojo></mojos><dependencies><dependency><groupId>io.github.alloysp</groupId><artifactId>fixtureprivacylint-core</artifactId><type>jar</type><version>1.0.0</version></dependency><dependency><groupId>org.snakeyaml</groupId><artifactId>snakeyaml-engine</artifactId><type>jar</type><version>3.0.1</version></dependency></dependencies></plugin>"""
+    write_zip(build / f"fixtureguard-maven-plugin/target/fixtureprivacylint-maven-plugin-{VERSION}.jar", {
         "META-INF/MANIFEST.MF": manifest,
-        "META-INF/maven/dev.fixtureguard/fixtureguard-maven-plugin/pom.xml": plugin_pom,
-        "META-INF/maven/dev.fixtureguard/fixtureguard-maven-plugin/pom.properties": properties("fixtureguard-maven-plugin"),
+        "META-INF/maven/io.github.alloysp/fixtureprivacylint-maven-plugin/pom.xml": plugin_pom,
+        "META-INF/maven/io.github.alloysp/fixtureprivacylint-maven-plugin/pom.properties": properties("fixtureprivacylint-maven-plugin"),
         "META-INF/maven/plugin.xml": descriptor,
-        "META-INF/maven/dev.fixtureguard/fixtureguard-maven-plugin/plugin-help.xml": b"<plugin><groupId>dev.fixtureguard</groupId><artifactId>fixtureguard-maven-plugin</artifactId><version>1.0.0</version></plugin>",
+        "META-INF/maven/io.github.alloysp/fixtureprivacylint-maven-plugin/plugin-help.xml": b"<plugin><groupId>io.github.alloysp</groupId><artifactId>fixtureprivacylint-maven-plugin</artifactId><version>1.0.0</version></plugin>",
         "dev/fixtureguard/maven/FixtureGuardCheckMojo.class": b"synthetic-plugin-class",
     })
     cli_manifest = (
@@ -251,18 +251,18 @@ def create_fixture(destination):
         b"Created-By: Maven JAR Plugin 3.5.0\r\n"
         b"Java-Version: 21\r\n"
         b"Build-Jdk-Spec: 21\r\n"
-        b"Main-Class: dev.fixtureguard.cli.FixtureGuardCli\r\n\r\n"
+        b"Main-Class: dev.fixtureguard.cli.FixturePrivacyLintCli\r\n\r\n"
     )
-    write_zip(build / f"fixtureguard-cli/target/fixtureguard-cli-{VERSION}.jar", {
+    write_zip(build / f"fixtureguard-cli/target/fixtureprivacylint-cli-{VERSION}.jar", {
         "META-INF/MANIFEST.MF": cli_manifest,
         "META-INF/LICENSE": (source / "LICENSE").read_bytes(),
-        "META-INF/maven/dev.fixtureguard/fixtureguard-cli/pom.xml": cli_pom,
-        "META-INF/maven/dev.fixtureguard/fixtureguard-cli/pom.properties": properties("fixtureguard-cli"),
-        "META-INF/maven/dev.fixtureguard/fixtureguard-core/pom.xml": core_pom,
-        "META-INF/maven/dev.fixtureguard/fixtureguard-core/pom.properties": properties("fixtureguard-core"),
+        "META-INF/maven/io.github.alloysp/fixtureprivacylint-cli/pom.xml": cli_pom,
+        "META-INF/maven/io.github.alloysp/fixtureprivacylint-cli/pom.properties": properties("fixtureprivacylint-cli"),
+        "META-INF/maven/io.github.alloysp/fixtureprivacylint-core/pom.xml": core_pom,
+        "META-INF/maven/io.github.alloysp/fixtureprivacylint-core/pom.properties": properties("fixtureprivacylint-core"),
         "META-INF/maven/org.snakeyaml/snakeyaml-engine/pom.xml": snake_pom,
         "META-INF/maven/org.snakeyaml/snakeyaml-engine/pom.properties": snake_properties,
-        "dev/fixtureguard/cli/FixtureGuardCli.class": b"synthetic-cli-class",
+        "dev/fixtureguard/cli/FixturePrivacyLintCli.class": b"synthetic-cli-class",
         "dev/fixtureguard/cli/artifact-version.txt": b"1.0.0\n",
         "dev/fixtureguard/core/report/CanonicalReportV1.class": b"synthetic-report-class",
         "dev/fixtureguard/core/report/CanonicalReportV1TextRenderer.class": b"synthetic-text-class",
@@ -277,11 +277,11 @@ def create_fixture(destination):
         "META-INF/maven/org.snakeyaml/snakeyaml-engine/pom.properties": snake_properties,
         "org/snakeyaml/engine/v2/api/Load.class": b"synthetic-snakeyaml-class",
     })
-    write_zip(build / f"fixtureguard-core/target/fixtureguard-core-{VERSION}-sources.jar", {
+    write_zip(build / f"fixtureguard-core/target/fixtureprivacylint-core-{VERSION}-sources.jar", {
         "META-INF/MANIFEST.MF": manifest,
         "dev/fixtureguard/core/report/CanonicalReportV1.java": core_java.read_bytes(),
     })
-    write_zip(build / f"fixtureguard-maven-plugin/target/fixtureguard-maven-plugin-{VERSION}-sources.jar", {
+    write_zip(build / f"fixtureguard-maven-plugin/target/fixtureprivacylint-maven-plugin-{VERSION}-sources.jar", {
         "META-INF/MANIFEST.MF": manifest,
         "dev/fixtureguard/maven/FixtureGuardCheckMojo.java": plugin_java.read_bytes(),
     })
@@ -302,8 +302,8 @@ def create_fixture(destination):
         b'<!-- Generated by javadoc (21) --><input type="text" id="search-input" placeholder="Search">'
         + b"p" * 7000
     )
-    write_zip(build / f"fixtureguard-core/target/fixtureguard-core-{VERSION}-javadoc.jar", core_docs)
-    write_zip(build / f"fixtureguard-maven-plugin/target/fixtureguard-maven-plugin-{VERSION}-javadoc.jar", plugin_docs)
+    write_zip(build / f"fixtureguard-core/target/fixtureprivacylint-core-{VERSION}-javadoc.jar", core_docs)
+    write_zip(build / f"fixtureguard-maven-plugin/target/fixtureprivacylint-maven-plugin-{VERSION}-javadoc.jar", plugin_docs)
     return source, build, dependency
 
 
@@ -367,10 +367,10 @@ mutated_fixture("duplicate-version", lambda source, build: (build / "target/flat
     (build / "target/flattened-pom.xml").read_bytes().replace(b"</version>", b"</version><version>1.0.0</version>", 1)
 ))
 mutated_fixture("wrong-gav", lambda source, build: (build / "fixtureguard-core/target/flattened-pom.xml").write_bytes(
-    (build / "fixtureguard-core/target/flattened-pom.xml").read_bytes().replace(b"fixtureguard-core", b"fixtureguard-other")
+    (build / "fixtureguard-core/target/flattened-pom.xml").read_bytes().replace(b"fixtureprivacylint-core", b"fixtureguard-other")
 ))
 mutated_fixture("cli-central-pom", lambda source, build: (build / "fixtureguard-core/target/flattened-pom.xml").write_bytes(
-    (build / "fixtureguard-core/target/flattened-pom.xml").read_bytes().replace(b"FixtureGuard Core", b"fixtureguard-cli")
+    (build / "fixtureguard-core/target/flattened-pom.xml").read_bytes().replace(b"FixturePrivacyLint Core", b"fixtureprivacylint-cli")
 ))
 mutated_fixture("missing-developer", lambda source, build: (build / "target/flattened-pom.xml").write_bytes(
     re.sub(rb"<developers>.*?</developers>", b"", (build / "target/flattened-pom.xml").read_bytes(), flags=re.S)
@@ -379,7 +379,7 @@ mutated_fixture("developer-email", lambda source, build: (build / "target/flatte
     (build / "target/flattened-pom.xml").read_bytes().replace(b"</developer>", b"<email>synthetic@example.invalid</email></developer>")
 ))
 mutated_fixture("wrong-scm", lambda source, build: (build / "target/flattened-pom.xml").write_bytes(
-    (build / "target/flattened-pom.xml").read_bytes().replace(b"AlloysP/fixtureguard", b"example/other")
+    (build / "target/flattened-pom.xml").read_bytes().replace(b"AlloysP/fixtureprivacylint", b"example/other")
 ))
 mutated_fixture("wrong-core-dependency", lambda source, build: (build / "fixtureguard-core/target/flattened-pom.xml").write_bytes(
     (build / "fixtureguard-core/target/flattened-pom.xml").read_bytes().replace(b"3.0.1", b"3.0.2")
@@ -389,17 +389,17 @@ mutated_fixture("mismatched-source", lambda source, build: (source / "fixturegua
 
 
 def add_source_descriptor(source, build):
-    jar = build / f"fixtureguard-core/target/fixtureguard-core-{VERSION}-sources.jar"
+    jar = build / f"fixtureguard-core/target/fixtureprivacylint-core-{VERSION}-sources.jar"
     with zipfile.ZipFile(jar, "a") as archive:
-        archive.writestr("META-INF/maven/dev.fixtureguard/fixtureguard-core/pom.xml", b"synthetic")
+        archive.writestr("META-INF/maven/io.github.alloysp/fixtureprivacylint-core/pom.xml", b"synthetic")
 
 
 mutated_fixture("source-maven-descriptor", add_source_descriptor)
 mutated_fixture("empty-javadoc", lambda source, build: write_zip(
-    build / f"fixtureguard-core/target/fixtureguard-core-{VERSION}-javadoc.jar", {"README": b"placeholder"}
+    build / f"fixtureguard-core/target/fixtureprivacylint-core-{VERSION}-javadoc.jar", {"README": b"placeholder"}
 ))
 mutated_fixture("placeholder-javadoc", lambda source, build: write_zip(
-    build / f"fixtureguard-core/target/fixtureguard-core-{VERSION}-javadoc.jar",
+    build / f"fixtureguard-core/target/fixtureprivacylint-core-{VERSION}-javadoc.jar",
     {"index.html": b"placeholder", "element-list": b"placeholder", "dev/fixtureguard/core/report/CanonicalReportV1.html": b"placeholder"}
 ))
 
@@ -411,7 +411,7 @@ def remove_zip_entry(path, entry):
 
 
 mutated_fixture("missing-core-class", lambda source, build: remove_zip_entry(
-    build / f"fixtureguard-core/target/fixtureguard-core-{VERSION}.jar", "dev/fixtureguard/core/report/CanonicalReportV1.class"
+    build / f"fixtureguard-core/target/fixtureprivacylint-core-{VERSION}.jar", "dev/fixtureguard/core/report/CanonicalReportV1.class"
 ))
 
 
@@ -423,11 +423,11 @@ def rewrite_zip_entry(path, entry, data):
 
 
 mutated_fixture("wrong-pom-properties", lambda source, build: rewrite_zip_entry(
-    build / f"fixtureguard-core/target/fixtureguard-core-{VERSION}.jar",
-    "META-INF/maven/dev.fixtureguard/fixtureguard-core/pom.properties", b"version=2.0.0\n"
+    build / f"fixtureguard-core/target/fixtureprivacylint-core-{VERSION}.jar",
+    "META-INF/maven/io.github.alloysp/fixtureprivacylint-core/pom.properties", b"version=2.0.0\n"
 ))
 def add_unauthorized_plugin_expression(source, build):
-    path = build / f"fixtureguard-maven-plugin/target/fixtureguard-maven-plugin-{VERSION}.jar"
+    path = build / f"fixtureguard-maven-plugin/target/fixtureprivacylint-maven-plugin-{VERSION}.jar"
     with zipfile.ZipFile(path, "r") as archive:
         descriptor = archive.read("META-INF/maven/plugin.xml")
     rewrite_zip_entry(
@@ -441,7 +441,7 @@ mutated_fixture("wrong-plugin-descriptor", add_unauthorized_plugin_expression)
 
 
 def mix_plugin_root_version(source, build):
-    path = build / f"fixtureguard-maven-plugin/target/fixtureguard-maven-plugin-{VERSION}.jar"
+    path = build / f"fixtureguard-maven-plugin/target/fixtureprivacylint-maven-plugin-{VERSION}.jar"
     with zipfile.ZipFile(path, "r") as archive:
         descriptor = archive.read("META-INF/maven/plugin.xml")
     rewrite_zip_entry(
@@ -453,33 +453,33 @@ def mix_plugin_root_version(source, build):
 
 mutated_fixture("mixed-plugin-root-version", mix_plugin_root_version)
 mutated_fixture("wrong-cli-version", lambda source, build: rewrite_zip_entry(
-    build / f"fixtureguard-cli/target/fixtureguard-cli-{VERSION}.jar",
+    build / f"fixtureguard-cli/target/fixtureprivacylint-cli-{VERSION}.jar",
     "dev/fixtureguard/cli/artifact-version.txt", b"2.0.0\n"
 ))
 mutated_fixture("wrong-cli-embedded-core-version", lambda source, build: rewrite_zip_entry(
-    build / f"fixtureguard-cli/target/fixtureguard-cli-{VERSION}.jar",
-    "META-INF/maven/dev.fixtureguard/fixtureguard-core/pom.properties", b"artifactId=fixtureguard-core\ngroupId=dev.fixtureguard\nversion=0.1.0-SNAPSHOT\n"
+    build / f"fixtureguard-cli/target/fixtureprivacylint-cli-{VERSION}.jar",
+    "META-INF/maven/io.github.alloysp/fixtureprivacylint-core/pom.properties", b"artifactId=fixtureprivacylint-core\ngroupId=io.github.alloysp\nversion=0.1.0-SNAPSHOT\n"
 ))
 mutated_fixture("wrong-cli-manifest", lambda source, build: rewrite_zip_entry(
-    build / f"fixtureguard-cli/target/fixtureguard-cli-{VERSION}.jar",
+    build / f"fixtureguard-cli/target/fixtureprivacylint-cli-{VERSION}.jar",
     "META-INF/MANIFEST.MF", b"Manifest-Version: 1.0\r\n\r\n"
 ))
 mutated_fixture("missing-snakeyaml-load", lambda source, build: remove_zip_entry(
-    build / f"fixtureguard-cli/target/fixtureguard-cli-{VERSION}.jar",
+    build / f"fixtureguard-cli/target/fixtureprivacylint-cli-{VERSION}.jar",
     "org/snakeyaml/engine/v2/api/Load.class",
 ))
 mutated_fixture("wrong-snakeyaml-metadata", lambda source, build: rewrite_zip_entry(
-    build / f"fixtureguard-cli/target/fixtureguard-cli-{VERSION}.jar",
+    build / f"fixtureguard-cli/target/fixtureprivacylint-cli-{VERSION}.jar",
     "META-INF/maven/org.snakeyaml/snakeyaml-engine/pom.properties",
     b"artifactId=snakeyaml-engine\ngroupId=org.snakeyaml\nversion=3.0.2\n",
 ))
 mutated_fixture("foreign-cli-class", lambda source, build: rewrite_zip_entry(
-    build / f"fixtureguard-cli/target/fixtureguard-cli-{VERSION}.jar",
+    build / f"fixtureguard-cli/target/fixtureprivacylint-cli-{VERSION}.jar",
     "org/example/Foreign.class",
     b"synthetic-foreign-class",
 ))
 mutated_fixture("nested-cli-artifact", lambda source, build: rewrite_zip_entry(
-    build / f"fixtureguard-cli/target/fixtureguard-cli-{VERSION}.jar",
+    build / f"fixtureguard-cli/target/fixtureprivacylint-cli-{VERSION}.jar",
     "nested/synthetic.jar",
     b"synthetic-nested-artifact",
 ))
@@ -503,7 +503,7 @@ finish_case("missing-checksum", lambda layout, github: Path(str(layout / BASE[0]
 finish_case("extra-checksum", lambda layout, github: Path(str(layout / BASE[0]) + ".sha384").write_text("0" * 96, "ascii"))
 finish_case("extra-sha512-sidecar", lambda layout, github: Path(str(layout / BASE[0]) + ".sha512").write_text("0" * 128, "ascii"))
 finish_case("mismatched-checksum", lambda layout, github: Path(str(layout / BASE[0]) + ".sha256").write_text("0" * 64, "ascii"))
-finish_case("bad-cli-checksum-grammar", lambda layout, github: (github / f"fixtureguard-cli-{VERSION}.jar.sha256").write_text("0" * 64 + " " + f"fixtureguard-cli-{VERSION}.jar\n", "ascii"))
+finish_case("bad-cli-checksum-grammar", lambda layout, github: (github / f"fixtureprivacylint-cli-{VERSION}.jar.sha256").write_text("0" * 64 + " " + f"fixtureprivacylint-cli-{VERSION}.jar\n", "ascii"))
 finish_case("extra-github-file", lambda layout, github: (github / "extra.txt").write_text("extra", "ascii"))
 finish_case("private-key-marker", lambda layout, github: Path(str(layout / BASE[0]) + ".asc").write_text('-----BEGIN PGP PRIV' 'ATE KEY BLOCK-----\n', "ascii"))
 
@@ -552,8 +552,8 @@ def compare_case(label, mutate):
 
 compare_case("nonreproducible-payload", lambda layout, github: (layout / BASE[2]).write_bytes(b"different"))
 compare_case("nonreproducible-checksum", lambda layout, github: Path(str(layout / BASE[0]) + ".sha256").write_text("0" * 64, "ascii"))
-compare_case("nonreproducible-cli", lambda layout, github: (github / f"fixtureguard-cli-{VERSION}.jar").write_bytes(b"different"))
-compare_case("nonreproducible-cli-checksum", lambda layout, github: (github / f"fixtureguard-cli-{VERSION}.jar.sha256").write_bytes(b"different"))
+compare_case("nonreproducible-cli", lambda layout, github: (github / f"fixtureprivacylint-cli-{VERSION}.jar").write_bytes(b"different"))
+compare_case("nonreproducible-cli-checksum", lambda layout, github: (github / f"fixtureprivacylint-cli-{VERSION}.jar.sha256").write_bytes(b"different"))
 
 print(f"positives={positives} expected_red={expected_red} wrong_green={wrong_green}")
 if wrong_green:

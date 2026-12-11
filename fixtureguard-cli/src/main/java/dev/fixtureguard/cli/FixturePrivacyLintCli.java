@@ -3,9 +3,9 @@ package dev.fixtureguard.cli;
 import java.io.FileDescriptor;
 import java.io.FileOutputStream;
 
-/** The sole class-name-runnable FixtureGuard process entry point. */
-public final class FixtureGuardCli {
-    private FixtureGuardCli() {}
+/** The sole class-name-runnable FixturePrivacyLint process entry point. */
+public final class FixturePrivacyLintCli {
+    private FixturePrivacyLintCli() {}
 
     public static void main(String[] arguments) {
         RuntimeOutputTransport.ByteChannel stdout =

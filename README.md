@@ -1,21 +1,62 @@
-# FixtureGuard
+# FixturePrivacyLint
 
-FixtureGuard (project P038) is a local-first, offline checker for accidental private
+FixturePrivacyLint (project P038) is a local-first, offline checker for accidental private
 data in explicitly nominated test fixtures, mocks, examples, and test
 resources. The public release-source repository is
-`AlloysP/fixtureguard-release`: use it for source, release downloads, and
-release issues. `AlloysP/fixtureguard` is the private development repository;
-it is not a public source, SCM, or download location. The Java package and
-Maven group are `dev.fixtureguard`.
+`AlloysP/fixtureguard-release`, which D053 renames in place to
+`AlloysP/fixtureprivacylint` before release; after the rename, use
+`AlloysP/fixtureprivacylint` for source, release downloads, and release
+issues. `AlloysP/fixtureguard` is the private development repository;
+it is not a public source, SCM, or download location. The Maven group is
+`io.github.alloysp`; the Java package remains `dev.fixtureguard`.
 
 The sole project-wide summary of mutable implementation, recovery, validation,
 blocker, release, and readiness facts is the non-authoritative
 [current project status](docs/current-status.md). Product authority remains in
 the decisions, milestone, architecture, and reference contracts linked below.
 
+## Migration from FixtureGuard
+
+D053 renamed the product from FixtureGuard to FixturePrivacyLint before any
+public version. These entry points changed; nothing under the new names is
+published yet:
+
+- Maven namespace and coordinates: `dev.fixtureguard:fixtureguard-{parent,core,cli,maven-plugin}`
+  became `io.github.alloysp:fixtureprivacylint-{parent,core,cli,maven-plugin}`.
+- Maven plugin prefix and property: `fixtureguard` and `fixtureguard.config`
+  became `fixtureprivacylint` and `fixtureprivacylint.config`. Short-prefix
+  resolution is not guaranteed; use the full plugin coordinates.
+- CLI: the JAR `fixtureguard-cli-<version>.jar` became
+  `fixtureprivacylint-cli-<version>.jar`, the launch class
+  `dev.fixtureguard.cli.FixtureGuardCli` became
+  `dev.fixtureguard.cli.FixturePrivacyLintCli`, and the command token
+  `fixtureguard` became `fixtureprivacylint`.
+- Planned release: the GitHub Release title `FixtureGuard 1.0.0` became
+  `FixturePrivacyLint 1.0.0`, with planned assets
+  `fixtureprivacylint-cli-1.0.0.jar` and
+  `fixtureprivacylint-cli-1.0.0.jar.sha256`.
+- Public repository: `AlloysP/fixtureguard-release` will be renamed in place
+  to `AlloysP/fixtureprivacylint`.
+
+These identities are deliberately kept: the Java package `dev.fixtureguard` and
+every other package, type, and resource path; the reactor module directory
+names; the `check` goal and its `config` parameter; the Maven message
+`FixtureGuard findings detected.`; the `fixtureguard.config.v1`,
+`fixtureguard.waivers.v1`, `fixtureguard.report.v1`, `fixtureguard.text.v1`,
+`fixtureguard.sarif.v1`, `fixtureguard.version.v1`, and
+`fixtureguard.diagnostic.v1` identities; `fgfp1` and every fingerprint value;
+the SARIF driver name `FixtureGuard`, `fixtureguard/fgfp/v1`,
+`fixtureguardSarifMapping`, and `fixtureguardWaiverState`; and every other
+internal `fixtureguard` identifier; the first public version `1.0.0`; and the
+names in historical decisions, evidence, and Git history. CLI output, D019
+Maven log messages, and report bytes are unchanged.
+
+There is no alias, old-name artifact, relocation, or compatibility bridge for
+the old names.
+
 ## Product boundary
 
-FixtureGuard is not a detect-all-PII, compliance, anonymisation,
+FixturePrivacyLint is not a detect-all-PII, compliance, anonymisation,
 secret-scanning, production-data, masking, synthetic-data, or hosted-policy
 product. The normative inclusion and exclusion cut line is the
 [first-GA milestone](docs/milestones/first-ga.md). The
@@ -39,17 +80,17 @@ diagnostics, logs, tests, or release evidence.
 The selected public command forms are exactly:
 
 ```text
-fixtureguard check --config fixtureguard.yml
-fixtureguard check --config fixtureguard.yml --format text
-fixtureguard check --config fixtureguard.yml --format json
-fixtureguard check --config fixtureguard.yml --format sarif
-fixtureguard version
+fixtureprivacylint check --config fixtureguard.yml
+fixtureprivacylint check --config fixtureguard.yml --format text
+fixtureprivacylint check --config fixtureguard.yml --format json
+fixtureprivacylint check --config fixtureguard.yml --format sarif
+fixtureprivacylint version
 ```
 
 The optional `--format` pair appears only after `--config <path>`, occurs at
 most once, and accepts only exact case-sensitive `text`, `json`, or `sarif`.
 Omission selects text. The repository does not provide an installed
-`fixtureguard` launcher. See the [CLI contract](docs/reference/cli.md) for exact
+`fixtureprivacylint` launcher. See the [CLI contract](docs/reference/cli.md) for exact
 grammar, exits, bytes, diagnostics, transport, and adapter boundaries.
 
 ## Maven `check` goal contract
@@ -59,16 +100,16 @@ D021 selects one thread-safe aggregator goal, `check`, with default phase
 fork. Supported lifecycle use binds exactly one non-inherited execution in the
 included top-level reactor-entry aggregator; supported direct use invokes
 exactly one goal against one entry POM. The only semantic parameter is `config`
-with user property `fixtureguard.config`. Maven remains canonical-text-only and
+with user property `fixtureprivacylint.config`. Maven remains canonical-text-only and
 depends on core, never the CLI. The complete supported and unsupported shapes,
 logging, and failure mapping are in the
 [Maven plugin contract](docs/reference/maven-plugin.md).
 
-## Get and verify FixtureGuard 1.0.0
+## Get and verify FixturePrivacyLint 1.0.0
 
-FixtureGuard `1.0.0` uses two channels: the CLI JAR in the `FixtureGuard 1.0.0`
-GitHub Release of `AlloysP/fixtureguard-release`, and the Maven plugin
-`dev.fixtureguard:fixtureguard-maven-plugin:1.0.0` on Maven Central. The
+FixturePrivacyLint `1.0.0` uses two channels: the CLI JAR in the `FixturePrivacyLint 1.0.0`
+GitHub Release of `AlloysP/fixtureprivacylint`, and the Maven plugin
+`io.github.alloysp:fixtureprivacylint-maven-plugin:1.0.0` on Maven Central. The
 [get-and-verify guide](docs/guides/get-and-verify.md) covers downloading the
 CLI JAR and its SHA-256 file, verifying the immutable release, running it with
 Java 21, the Maven plugin coordinates, and rebuilding `1.0.0` from the tagged

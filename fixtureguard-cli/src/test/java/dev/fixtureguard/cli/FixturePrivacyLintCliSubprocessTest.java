@@ -12,7 +12,7 @@ import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.UUID;
 
-public final class FixtureGuardCliSubprocessTest {
+public final class FixturePrivacyLintCliSubprocessTest {
     private static final String FINGERPRINT =
             "fgfp1:b2307c00d806fbc6b0ffd588ffe05899b"
                     + "d9bcba09f493175e35b8624101313e3";
@@ -252,7 +252,7 @@ public final class FixtureGuardCliSubprocessTest {
         command.add(java);
         command.add("-cp");
         command.add(classpath);
-        command.add("dev.fixtureguard.cli.FixtureGuardCli");
+        command.add("dev.fixtureguard.cli.FixturePrivacyLintCli");
         command.addAll(List.of(arguments));
 
         Process process = new ProcessBuilder(command).start();

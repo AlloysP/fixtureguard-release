@@ -9,10 +9,10 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.nio.charset.StandardCharsets;
 
-public final class FixtureGuardCliTest {
+public final class FixturePrivacyLintCliTest {
     public void testLaunchClassHasExactlyOnePublicMainMethod()
             throws Exception {
-        Class<FixtureGuardCli> type = FixtureGuardCli.class;
+        Class<FixturePrivacyLintCli> type = FixturePrivacyLintCli.class;
         CliTestSupport.assertTrue(
                 Modifier.isPublic(type.getModifiers()),
                 "launch class must be public");
@@ -65,7 +65,7 @@ public final class FixtureGuardCliTest {
 
     public void testMainBindsDescriptorsCoordinatesAndExitsExactlyOnce()
             throws Exception {
-        ParsedClass classFile = parseClass(classBytes(FixtureGuardCli.class));
+        ParsedClass classFile = parseClass(classBytes(FixturePrivacyLintCli.class));
         MethodCode main =
                 classFile.method("main", "([Ljava/lang/String;)V");
         byte[] instructions = main.instructions();
@@ -124,7 +124,7 @@ public final class FixtureGuardCliTest {
             throws Exception {
         String bytecode =
                 new String(
-                        classBytes(FixtureGuardCli.class),
+                        classBytes(FixturePrivacyLintCli.class),
                         StandardCharsets.ISO_8859_1);
 
         for (String required : new String[] {

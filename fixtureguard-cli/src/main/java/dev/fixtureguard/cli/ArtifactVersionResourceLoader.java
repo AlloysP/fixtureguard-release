@@ -17,7 +17,7 @@ final class ArtifactVersionResourceLoader {
     private ArtifactVersionResourceLoader() {}
 
     static String load() throws InvalidArtifactVersionException {
-        return loadForTest(FixtureGuardCli.class.getClassLoader());
+        return loadForTest(FixturePrivacyLintCli.class.getClassLoader());
     }
 
     static String loadForTest(ClassLoader classLoader)

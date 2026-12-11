@@ -1,6 +1,6 @@
 # FixtureGuard SARIF mapping v1
 
-D024 selects the release contract and the repository implements only its credential-free, non-live local candidate-assembly and validation slice: shared first-public `1.0.0`; Semantic Versioning covers only the documented external product contract—CLI grammar, version output, exits, stdout/stderr, diagnostics, and transport; configuration, waiver, input-selection, detector/default, filesystem/threat, and complete-scan behavior; safe-finding coordinate, severity, message, ordering, fingerprint, and waiver-state semantics; exact JSON/text/SARIF identities, schemas, semantics, and bytes; and Maven-plugin goal, parameter, lifecycle, logging, and failure behavior. `fixtureguard-parent` and `fixtureguard-core` are Central dependency-closure artifacts only, so external parent use and direct core Java consumption are unsupported. The checked-in default reactor and ordinary `fixtureguard version` output remain `0.1.0-SNAPSHOT`; one explicit candidate invocation projects exact `1.0.0` across the reactor and CLI without changing tracked files or refs, builds actual reactor products twice from one source commit, assembles and validates the exact parent/core/Maven-plugin Maven Repository Layout archive independently of the non-executed Central Publisher Maven plugin, and assembles only the local CLI JAR/SHA-256 pair for GitHub. The Central archive contains real core/plugin binary, sources, and Javadoc JARs plus the required hashes and transient synthetic signatures; reproducible unsigned payloads, signature binding, temporary private-material confinement, and cleanup are verified locally. Synthetic signing proves neither a real release identity nor Central acceptance or publication capability. Publication is Central-first and fail-closed behind a human visibility/privacy audit, a public release repository and prospectively enabled immutable releases. The automatic immutable-release attestation is created at GitHub publication and independently verified before both-channel public verification. The Central namespace is `dev.fixtureguard`, with ownership proven through `fixtureguard.dev`; MD5 and SHA-1 are Central-mandated, SHA-256 artifact sidecars and source/artifact identities remain FixtureGuard-required, supplementary SHA-512 artifact sidecars are retired, and the real PGP lifecycle requires a public key independently retrievable from a Central-supported keyserver, full fingerprint, protected offline backup and revocation certificate, and an explicit rotation/revocation procedure. A Portal `PUBLISHED` state is only resolution-pending and is insufficient evidence of complete Central publication; unresolved or inconsistent canonical content after four hours freezes mutations and requires Central Support; no same-version follow-up occurs without written Support confirmation and separate human authorization, otherwise recovery uses the next patch. Release evidence never enters findings, fingerprints, reports, SARIF driver metadata, diagnostics, or canonical bytes. D024 selects no SBOM and makes installed-command delivery unnecessary for first GA. The repository remains private and D024 remains `UNPREPARED`; no visibility audit, public-capability or candidate-freeze transition, real credential/key/signing identity, tag, hosted draft/release or asset upload, attestation, Central deployment/upload/remote validation/drop/publication, Support contact, repository-setting action, external validation, release declaration, or GA transition is implemented or performed.
+D024 selects the release contract and the repository implements only its credential-free, non-live local candidate-assembly and validation slice: shared first-public `1.0.0`; Semantic Versioning covers only the documented external product contract—CLI grammar, version output, exits, stdout/stderr, diagnostics, and transport; configuration, waiver, input-selection, detector/default, filesystem/threat, and complete-scan behavior; safe-finding coordinate, severity, message, ordering, fingerprint, and waiver-state semantics; exact JSON/text/SARIF identities, schemas, semantics, and bytes; and Maven-plugin goal, parameter, lifecycle, logging, and failure behavior. `fixtureprivacylint-parent` and `fixtureprivacylint-core` are Central dependency-closure artifacts only, so external parent use and direct core Java consumption are unsupported. The checked-in default reactor and ordinary `fixtureprivacylint version` output remain `0.1.0-SNAPSHOT`; one explicit candidate invocation projects exact `1.0.0` across the reactor and CLI without changing tracked files or refs, builds actual reactor products twice from one source commit, assembles and validates the exact parent/core/Maven-plugin Maven Repository Layout archive independently of the non-executed Central Publisher Maven plugin, and assembles only the local CLI JAR/SHA-256 pair for GitHub. The Central archive contains real core/plugin binary, sources, and Javadoc JARs plus the required hashes and transient synthetic signatures; reproducible unsigned payloads, signature binding, temporary private-material confinement, and cleanup are verified locally. Synthetic signing proves neither a real release identity nor Central acceptance or publication capability. Publication is Central-first and fail-closed behind a human visibility/privacy audit, a public release repository and prospectively enabled immutable releases. The automatic immutable-release attestation is created at GitHub publication and independently verified before both-channel public verification. The Central namespace is `io.github.alloysp`, with ownership proven through the `AlloysP` GitHub account; MD5 and SHA-1 are Central-mandated, SHA-256 artifact sidecars and source/artifact identities remain FixturePrivacyLint-required, supplementary SHA-512 artifact sidecars are retired, and the real PGP lifecycle requires a public key independently retrievable from a Central-supported keyserver, full fingerprint, protected offline backup and revocation certificate, and an explicit rotation/revocation procedure. A Portal `PUBLISHED` state is only resolution-pending and is insufficient evidence of complete Central publication; unresolved or inconsistent canonical content after four hours freezes mutations and requires Central Support; no same-version follow-up occurs without written Support confirmation and separate human authorization, otherwise recovery uses the next patch. Release evidence never enters findings, fingerprints, reports, SARIF driver metadata, diagnostics, or canonical bytes. D024 selects no SBOM and makes installed-command delivery unnecessary for first GA. The development repository remains private, and the current D024 state is recorded only in the [current-status summary](../current-status.md). That slice implements or performs no visibility audit, public-capability or candidate-freeze transition, real credential/key/signing identity, tag, hosted draft/release or asset upload, attestation, Central deployment/upload/remote validation/drop/publication, Support contact, repository-setting action, external validation, release declaration, or GA transition.
 
 ## Authority, scope, and standards basis
 
@@ -8,7 +8,7 @@ D022 selects the normative first-GA mapping from one already complete,
 privacy-safe `CanonicalReportV1` to FixtureGuard SARIF mapping v1. The visible
 FixtureGuard mapping identity is exactly `fixtureguard.sarif.v1`. This identity
 is independent of the SARIF specification version, the canonical
-`fixtureguard.report.v1` identity, and any FixtureGuard release version.
+`fixtureguard.report.v1` identity, and any FixturePrivacyLint release version.
 
 This reference selects [Static Analysis Results Interchange Format (SARIF)
 Version 2.1.0 Plus Errata 01, OASIS Standard incorporating Approved Errata, 28
@@ -178,7 +178,7 @@ contains exactly these positive-integer members in order:
 
 `endLine` is omitted and therefore defaults to `startLine`. Equal
 `startColumn` and `endColumn` are SARIF's zero-length insertion-point
-representation of FixtureGuard's sole candidate-start coordinate. The repeated
+representation of FixturePrivacyLint's sole candidate-start coordinate. The repeated
 column conveys no candidate length, end position, matched range, or additional
 semantic coordinate. An omitted, different, derived-length, or end-of-line
 `endColumn` is forbidden. A non-zero region and every candidate-derived end
@@ -192,7 +192,7 @@ coordinate are forbidden.
 
 The value is the finding's existing D013 fingerprint unchanged. The mapping
 does not hash, recompute, normalize, inspect, or otherwise reinterpret it.
-`fingerprints` is forbidden. The selected key describes FixtureGuard's
+`fingerprints` is forbidden. The selected key describes FixturePrivacyLint's
 versioned structural partial identity; it creates no claim that a generic
 consumer recognizes that key.
 
@@ -205,7 +205,7 @@ Waiver state has this exact two-part projection:
 | `expired` | `[]` | `{"fixtureguardWaiverState":"expired"}` |
 
 `suppression.kind` remains explicitly `"external"`. `status:"rejected"` is
-forbidden: FixtureGuard expiry means that a previously defined waiver is no
+forbidden: FixturePrivacyLint expiry means that a previously defined waiver is no
 longer active because its expiry passed, not that an engineering team rejected
 a suppression request. Suppression justification, GUID, location, and every
 other suppression member are forbidden.
@@ -214,7 +214,7 @@ The result `properties` object is required on every result and contains exactly
 one `fixtureguardWaiverState` member with one of the three values above. Every
 other result property is forbidden. Generic SARIF consumers see active findings
 as accepted external suppressions and both unwaived and expired findings as
-unsuppressed. The exact FixtureGuard distinction between unwaived and expired
+unsuppressed. The exact FixturePrivacyLint distinction between unwaived and expired
 remains available through the closed waiver-state property.
 
 ## Repository-relative URI mapping
@@ -250,7 +250,7 @@ selection, finding reconstruction, or fingerprint recomputation. Repeated
 equal findings produce repeated equal result objects and share their one rule
 descriptor.
 
-| Complete report | SARIF visibility and suppression | FixtureGuard outcome |
+| Complete report | SARIF visibility and suppression | FixturePrivacyLint outcome |
 | --- | --- | --- |
 | Empty | `rules:[]`, `isComprehensive:false`, `results:[]` | clean |
 | Active-only | Every result visible with accepted external suppression and waiver state `active` | clean |
@@ -259,7 +259,7 @@ descriptor.
 | Mixed | Every state remains visible through its exact projection | failing when any unwaived or expired result exists |
 | Repeated-equal | Every equal result remains repeated; descriptors remain distinct by detector only | unchanged from the states present |
 
-No top-level or run-level FixtureGuard outcome, finding count, exit code,
+No top-level or run-level FixturePrivacyLint outcome, finding count, exit code,
 resolved detector inventory, or zero-finding detector metadata is emitted.
 `CanonicalReportV1.schema()` is not copied or confused with SARIF's `$schema`.
 `CanonicalReportV1.isClean()` is not serialized; clean/failing behavior remains
@@ -420,7 +420,7 @@ identity and a dedicated decision PR.
 
 Implementation structure may change under the same identity only when accepted
 complete models, exact bytes, failures, local/offline behavior, and privacy
-semantics remain identical. No FixtureGuard SARIF artifact has been released or
+semantics remain identical. No FixturePrivacyLint SARIF artifact has been released or
 published, so this decision performs and authorizes no migration, compatibility
 shim, conversion, or artifact rewrite.
 

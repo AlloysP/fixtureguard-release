@@ -342,8 +342,9 @@ reject_normalized_sentence_positive_claim_ci() {
   local path=$1
   local category=$2
   local claim_regex=$3
+  local exempt_statement=${4-}
   if [[ -f "$path" && ! -L "$path" ]] &&
-     awk -v claim_regex="$claim_regex" '
+     awk -v claim_regex="$claim_regex" -v exempt_statement="$exempt_statement" '
        {
          text = text " " tolower($0)
        }
@@ -351,7 +352,11 @@ reject_normalized_sentence_positive_claim_ci() {
          gsub(/[[:space:]]+/, " ", text)
          while (match(text, claim_regex)) {
            claim = substr(text, RSTART, RLENGTH)
-           if (claim !~ /(^|[^[:alnum:]_])(no|not|never|without|neither|cannot|can not|does not|do not|will not)([^[:alnum:]_]|$)/) {
+           bare = claim
+           sub(/^[.!?]?[[:space:]]*/, "", bare)
+           sub(/[[:space:]]+$/, "", bare)
+           if (!(exempt_statement != "" && bare == exempt_statement) &&
+               claim !~ /(^|[^[:alnum:]_])(no|not|never|without|neither|cannot|can not|does not|do not|will not)([^[:alnum:]_]|$)/) {
              exit 0
            }
            text = substr(text, RSTART + RLENGTH)
@@ -3070,7 +3075,7 @@ required_files=(
   fixtureguard-cli/src/main/java/dev/fixtureguard/cli/ConfigurationResolvedCheckOutcomePlanner.java
   fixtureguard-cli/src/main/java/dev/fixtureguard/cli/ArtifactVersionResourceLoader.java
   fixtureguard-cli/src/main/java/dev/fixtureguard/cli/CallerSuppliedInvocationCoordinator.java
-  fixtureguard-cli/src/main/java/dev/fixtureguard/cli/FixtureGuardCli.java
+  fixtureguard-cli/src/main/java/dev/fixtureguard/cli/FixturePrivacyLintCli.java
   fixtureguard-cli/src/main/java/dev/fixtureguard/cli/OutputStreamByteChannel.java
   fixtureguard-cli/src/main/resources/dev/fixtureguard/cli/artifact-version.txt
   fixtureguard-cli/src/test/java/dev/fixtureguard/cli/ArtifactVersionResourceLoaderPrivacyTest.java
@@ -3085,8 +3090,8 @@ required_files=(
   fixtureguard-cli/src/test/java/dev/fixtureguard/cli/DiagnosticV1MapperTest.java
   fixtureguard-cli/src/test/java/dev/fixtureguard/cli/DiagnosticV1PrivacyTest.java
   fixtureguard-cli/src/test/java/dev/fixtureguard/cli/DiagnosticV1RendererTest.java
-  fixtureguard-cli/src/test/java/dev/fixtureguard/cli/FixtureGuardCliSubprocessTest.java
-  fixtureguard-cli/src/test/java/dev/fixtureguard/cli/FixtureGuardCliTest.java
+  fixtureguard-cli/src/test/java/dev/fixtureguard/cli/FixturePrivacyLintCliSubprocessTest.java
+  fixtureguard-cli/src/test/java/dev/fixtureguard/cli/FixturePrivacyLintCliTest.java
   fixtureguard-cli/src/test/java/dev/fixtureguard/cli/GlobalRawValueLeakageEvidenceTest.java
   fixtureguard-cli/src/test/java/dev/fixtureguard/cli/OutputStreamByteChannelPrivacyTest.java
   fixtureguard-cli/src/test/java/dev/fixtureguard/cli/OutputStreamByteChannelTest.java
@@ -3667,7 +3672,7 @@ candidate_verifier_markers=(
   '--passphrase-file "$private_root/passphrase"'
   'line.startswith("[GNUPG:] VALIDSIG ")'
   'fixtureguard-central-1.0.0.zip'
-  'fixtureguard-cli-1.0.0.jar.sha256'
+  'fixtureprivacylint-cli-1.0.0.jar.sha256'
   'outcome=local-candidate-validated sourceSha=%s centralFiles=45 githubFiles=2 reproducibleUnsigned=38 signaturesVerified=18'
 )
 for marker in "${candidate_verifier_markers[@]}"; do
@@ -3774,7 +3779,7 @@ if [[ -f scripts/package-check.sh && ! -L scripts/package-check.sh ]]; then
     fail 'Issue 98 package verifier mode invalid' 'scripts/package-check.sh'
   fi
   if [[ $(sha256sum -- scripts/package-check.sh 2>/dev/null || true) != \
-        '14771a1a287cdbab26e0d785cb578bdd703be385c1d7511209ee3996d3c358cf  scripts/package-check.sh' ]]; then
+        '465562d7d7db37bc070c6a8d167b538354606bf5235255ca664220f42a7ee6c4  scripts/package-check.sh' ]]; then
     fail 'Issue 98 package verifier bytes invalid' 'scripts/package-check.sh'
   fi
 
@@ -3789,7 +3794,7 @@ if [[ -f scripts/package-check.sh && ! -L scripts/package-check.sh ]]; then
     'umask 077'
     'trap cleanup EXIT'
     'trap handle_unexpected_error ERR'
-    'primary_artifact="$repository_root/fixtureguard-cli/target/fixtureguard-cli-0.1.0-SNAPSHOT.jar"'
+    'primary_artifact="$repository_root/fixtureguard-cli/target/fixtureprivacylint-cli-0.1.0-SNAPSHOT.jar"'
     'if ! temporary_root="$(mktemp -d 2>/dev/null)"; then'
     'run_clean_package "$temporary_root/first-build.log"'
     'run_clean_package "$temporary_root/second-build.log"'
@@ -3815,7 +3820,7 @@ if [[ -f scripts/package-check.sh && ! -L scripts/package-check.sh ]]; then
     'entry.date_time'
     'META-INF/MANIFEST.MF'
     'Main-Class'
-    'dev.fixtureguard.cli.FixtureGuardCli'
+    'dev.fixtureguard.cli.FixturePrivacyLintCli'
     'key.lower() == "class-path"'
     'dev/fixtureguard/cli/artifact-version.txt'
     '0.1.0-SNAPSHOT\n'
@@ -4043,15 +4048,15 @@ issue96_authorized_paths=(
   fixtureguard-cli/pom.xml
   fixtureguard-cli/src/main/java/dev/fixtureguard/cli/ArtifactVersionResourceLoader.java
   fixtureguard-cli/src/main/java/dev/fixtureguard/cli/CallerSuppliedInvocationCoordinator.java
-  fixtureguard-cli/src/main/java/dev/fixtureguard/cli/FixtureGuardCli.java
+  fixtureguard-cli/src/main/java/dev/fixtureguard/cli/FixturePrivacyLintCli.java
   fixtureguard-cli/src/main/java/dev/fixtureguard/cli/OutputStreamByteChannel.java
   fixtureguard-cli/src/main/resources/dev/fixtureguard/cli/artifact-version.txt
   fixtureguard-cli/src/test/java/dev/fixtureguard/cli/ArtifactVersionResourceLoaderPrivacyTest.java
   fixtureguard-cli/src/test/java/dev/fixtureguard/cli/ArtifactVersionResourceLoaderTest.java
   fixtureguard-cli/src/test/java/dev/fixtureguard/cli/CallerSuppliedInvocationCoordinatorPrivacyTest.java
   fixtureguard-cli/src/test/java/dev/fixtureguard/cli/CallerSuppliedInvocationCoordinatorTest.java
-  fixtureguard-cli/src/test/java/dev/fixtureguard/cli/FixtureGuardCliSubprocessTest.java
-  fixtureguard-cli/src/test/java/dev/fixtureguard/cli/FixtureGuardCliTest.java
+  fixtureguard-cli/src/test/java/dev/fixtureguard/cli/FixturePrivacyLintCliSubprocessTest.java
+  fixtureguard-cli/src/test/java/dev/fixtureguard/cli/FixturePrivacyLintCliTest.java
   fixtureguard-cli/src/test/java/dev/fixtureguard/cli/OutputStreamByteChannelPrivacyTest.java
   fixtureguard-cli/src/test/java/dev/fixtureguard/cli/OutputStreamByteChannelTest.java
   scripts/docs-check.sh
@@ -7285,8 +7290,8 @@ if [[ $module_inventory_valid != true ]]; then
   fail 'reactor module inventory invalid' 'pom.xml'
 fi
 
-if [[ $(literal_count pom.xml '  <groupId>dev.fixtureguard</groupId>') != 1 ||
-      $(literal_count pom.xml '  <artifactId>fixtureguard-parent</artifactId>') != 1 ||
+if [[ $(literal_count pom.xml '  <groupId>io.github.alloysp</groupId>') != 1 ||
+      $(literal_count pom.xml '  <artifactId>fixtureprivacylint-parent</artifactId>') != 1 ||
       $(literal_count pom.xml '  <version>${revision}</version>') != 1 ||
       $(literal_count pom.xml '    <revision>0.1.0-SNAPSHOT</revision>') != 1 ||
       $(literal_count pom.xml '  <packaging>pom</packaging>') != 1 ]]; then
@@ -7404,8 +7409,8 @@ if [[ $(xml_start_element_count pom.xml profile) != 1 ]]; then
 fi
 
 for module_pom in fixtureguard-core/pom.xml fixtureguard-cli/pom.xml fixtureguard-maven-plugin/pom.xml; do
-  require_literal "$module_pom" 'module parent group missing' '<groupId>dev.fixtureguard</groupId>'
-  require_literal "$module_pom" 'module parent artifact missing' '<artifactId>fixtureguard-parent</artifactId>'
+  require_literal "$module_pom" 'module parent group missing' '<groupId>io.github.alloysp</groupId>'
+  require_literal "$module_pom" 'module parent artifact missing' '<artifactId>fixtureprivacylint-parent</artifactId>'
   require_literal "$module_pom" 'module parent version missing' '<version>${revision}</version>'
   require_literal "$module_pom" 'module parent relative path missing' '<relativePath>../pom.xml</relativePath>'
 done
@@ -7435,11 +7440,11 @@ if [[ $(xml_start_element_count fixtureguard-cli/pom.xml profile) != 0 ]]; then
   fail 'CLI must remain outside the Central attachment profile' \
     'fixtureguard-cli/pom.xml'
 fi
-require_line fixtureguard-core/pom.xml 'core artifact missing' '  <artifactId>fixtureguard-core</artifactId>'
+require_line fixtureguard-core/pom.xml 'core artifact missing' '  <artifactId>fixtureprivacylint-core</artifactId>'
 require_line fixtureguard-core/pom.xml 'core packaging invalid' '  <packaging>jar</packaging>'
-require_line fixtureguard-cli/pom.xml 'CLI artifact missing' '  <artifactId>fixtureguard-cli</artifactId>'
+require_line fixtureguard-cli/pom.xml 'CLI artifact missing' '  <artifactId>fixtureprivacylint-cli</artifactId>'
 require_line fixtureguard-cli/pom.xml 'CLI packaging invalid' '  <packaging>jar</packaging>'
-require_line fixtureguard-maven-plugin/pom.xml 'Maven plugin artifact missing' '  <artifactId>fixtureguard-maven-plugin</artifactId>'
+require_line fixtureguard-maven-plugin/pom.xml 'Maven plugin artifact missing' '  <artifactId>fixtureprivacylint-maven-plugin</artifactId>'
 require_line fixtureguard-maven-plugin/pom.xml 'Maven plugin packaging invalid' '  <packaging>maven-plugin</packaging>'
 
 dependency_coordinates() {
@@ -7502,7 +7507,7 @@ if [[ $(xml_start_element_count fixtureguard-core/pom.xml dependency) != 3 ]] ||
 fi
 if [[ $(xml_start_element_count fixtureguard-cli/pom.xml dependency) != 1 ]] ||
    ((${#cli_dependencies[@]} != 1)) ||
-   [[ ${cli_dependencies[0]-} != 'dev.fixtureguard:fixtureguard-core:${project.version}:' ]]; then
+   [[ ${cli_dependencies[0]-} != 'io.github.alloysp:fixtureprivacylint-core:${project.version}:' ]]; then
   fail 'CLI dependency direction invalid' 'fixtureguard-cli/pom.xml'
 fi
 
@@ -7584,7 +7589,7 @@ for document in (root, cli):
         ):
             raise ValueError
 
-if text(root, "description") != "Java 21 build for the local-first FixtureGuard checker.":
+if text(root, "description") != "Java 21 build for the local-first FixturePrivacyLint checker.":
     raise ValueError
 if root.attrib.get("child.project.url.inherit.append.path") != "false":
     raise ValueError
@@ -7763,7 +7768,7 @@ if any(
     )
 ):
     raise ValueError
-if digest(root) != "fca32a9d633bc93a9a7c5a1de50fb23a70182a19c9c8eda2ee06ce693cd3b46d":
+if digest(root) != "e305eb76d5729e18967b7014e659a5118a71c6a46c6adce8ad462b7ce6fcf0ed":
     raise ValueError
 
 cli_build = one(cli, "build")
@@ -7815,7 +7820,7 @@ if coordinates(cli_shade) != (
     "maven-shade-plugin",
 ):
     raise ValueError
-if digest(cli_shade) != "42331425fc6804717676c6c7166c896d4fa95cfde26dab75fed69ab130974f9b":
+if digest(cli_shade) != "f5e81c2c18af842284439685bd87ef0a03385d7f3f721bd5b2212a577b452e60":
     raise ValueError
 if [local(child.tag) for child in cli_shade] != [
     "groupId",
@@ -7905,12 +7910,12 @@ if any(len(item) != 0 for item in transformer_list[:-1]):
 manifest_transformer = transformer_list[-1]
 if [local(child.tag) for child in manifest_transformer] != ["mainClass"]:
     raise ValueError
-if text(manifest_transformer, "mainClass") != "dev.fixtureguard.cli.FixtureGuardCli":
+if text(manifest_transformer, "mainClass") != "dev.fixtureguard.cli.FixturePrivacyLintCli":
     raise ValueError
 
 cli_plugins.remove(cli_shade)
 cli_build.remove(cli_plugins)
-if digest(cli) != "a34389ae24a2b87ca3a60b1720c7f9aeb08fd5b9c5525d7287e86e9e0e0ad364":
+if digest(cli) != "e8647b9f9705f61f3c80ab30e2fe8ff9f9c9689d03f27ef2034476068a0bf554":
     raise ValueError
 PY
 then
@@ -7938,7 +7943,7 @@ require_line \
   'CLI artifact-version resource placeholder invalid' \
   '${project.version}'
 expected_maven_plugin_dependencies=(
-  'dev.fixtureguard:fixtureguard-core:${project.version}:'
+  'io.github.alloysp:fixtureprivacylint-core:${project.version}:'
   'org.apache.maven:maven-plugin-api:${maven.api.version}:provided'
   'org.apache.maven:maven-core:${maven.api.version}:provided'
   'org.apache.maven.plugin-tools:maven-plugin-annotations:${maven.plugin.annotations.version}:provided'
@@ -7965,7 +7970,7 @@ reject_literal fixtureguard-maven-plugin/pom.xml \
   '<skipErrorNoDescriptorsFound>true</skipErrorNoDescriptorsFound>'
 reject_regex fixtureguard-maven-plugin/pom.xml \
   'Maven adapter dependency is forbidden' \
-  '(fixtureguard-cli|maven-plugin-testing-harness|mockito|assertj|hamcrest|slf4j-simple|logback|jackson|httpclient)'
+  '(fixtureprivacylint-cli|maven-plugin-testing-harness|mockito|assertj|hamcrest|slf4j-simple|logback|jackson|httpclient)'
 if ! python3 - fixtureguard-maven-plugin/pom.xml fixtureguard-core/pom.xml \
     2>/dev/null <<'PY'
 import hashlib
@@ -8029,7 +8034,7 @@ for document in (root, core):
 
 dependencies = children(one(root, "dependencies"), "dependency")
 expected_dependencies = [
-    ("dev.fixtureguard", "fixtureguard-core", "${project.version}", ""),
+    ("io.github.alloysp", "fixtureprivacylint-core", "${project.version}", ""),
     ("org.apache.maven", "maven-plugin-api", "${maven.api.version}", "provided"),
     ("org.apache.maven", "maven-core", "${maven.api.version}", "provided"),
     (
@@ -8071,7 +8076,7 @@ if [local(child.tag) for child in plugin_tools] != [
 plugin_tools_configuration = one(plugin_tools, "configuration")
 if [local(child.tag) for child in plugin_tools_configuration] != ["goalPrefix"]:
     raise ValueError
-if text(plugin_tools_configuration, "goalPrefix") != "fixtureguard":
+if text(plugin_tools_configuration, "goalPrefix") != "fixtureprivacylint":
     raise ValueError
 
 if [local(child.tag) for child in invoker] != [
@@ -9931,17 +9936,25 @@ for statement in \
   'Implementation, tests, guards, and CI are evidence; they do not create authority or override those sources' \
   'a fail-closed reconciliation defect: stop, preserve the higher authority' \
   'never authenticates its containing commit as the authoritative repository head' \
-  "Repository-local tooling implements only D024's credential-free, non-live candidate assembly and validation slice from real reactor products" \
+  "The Issue #140 candidate tool implements only D024's credential-free, non-live candidate assembly and validation slice from real reactor products" \
   "Issue #323 implements D028's deterministic manifest/tree identities, exact approved-source byte and mode preservation, bounded private provenance construction, and an independent read-only verifier" \
   'Focused qualification uses only synthetic source repositories and establishes this component only' \
   'Issue #324 implements the bounded D030 staging-attempt lifecycle owner for paired fresh roots, permanent abandonment and replacement, lifecycle-local evidence, and accepted-evidence custody' \
   "It consumes Issue #323's interfaces, performs no stage-acceptance decision, and authorizes no physical cleanup" \
-  'No release-target preflight, public-source commit creation, or push operation is implemented; these remain a separate Human-controlled objective' \
-  'Production private-source nomination, source export, accepted staging export, and public-source commit remain unperformed or unestablished' \
+  "Issue #463 implements the D024/D025 candidate-freeze tooling owner" \
+  "Its build step authenticates its inputs, compares the complete candidate-build closure with committed pins, and compares two offline sandboxed builds of an exact public source commit byte for byte into an unsigned inventory" \
+  "Its signing step is started by no other step and is for the Human key custodian to run with the Human's own GnuPG. Its verify-and-seal step uses the public key and no private key material" \
+  "The tooling never generates, imports, exports, reads, or stores a private key or passphrase; its tests use only transient synthetic keys" \
+  "No candidate-build D033 attempt, real-key signature, or frozen candidate exists, and the tooling establishes no D024 transition" \
+  'No release-target preflight, public-source commit creation, or push tooling is implemented; each such operation remains a separate Human-controlled action' \
+  'Issue #458 performed the release-target preflight, the public-source commit `ecddb721a8a8db6bb8135fecea5f3caa63202f02` with tree `30deda8c70b27a4b05be2ea438eb010702445986`' \
   'The D027 Issue #152 recovery lifecycle and the subsequent reconciliation are complete' \
   'D028 is adopted authority. Issue #148 completed only the D025 release-repository creation prerequisite' \
   "Its bounded creation-time evidence recorded private visibility, a genuinely empty repository, and no imported Git or hosted history within that operation's evidence scope" \
-  'The later complete visibility/privacy audit was not performed' \
+  'On 2026-12-10 the Human approved audit `PASS` for the hosted state of `AlloysP/fixtureguard-release` at commit `ecddb721a8a8db6bb8135fecea5f3caa63202f02`; Issue #454 record 7584218831 holds the audit and record 7584295754 holds that decision' \
+  'On 2026-12-10 at 13:23:29 UTC one visibility change made `AlloysP/fixtureguard-release` public; Issue #460 record 7587434575 holds the pre-action state and record 7587565610 holds the change and its readback' \
+  'No explicit build-attestation capability was proven: D040 (A6.5) retired it as a prerequisite of this state, although the historical D024 and D025 text still names it' \
+  'No automatic release attestation exists before publication' \
   '`common-practice-adoption.json` records repository-local adoption of common-practice baseline `1.0.0` and the closed CEP-001 through CEP-017 inventory' \
   'CEP-006 is repository-local evidence grounded in the superior ordinary-repair authority in `AGENTS.md`; CEP-016 remains the bounded backup exception' \
   'FixtureGuard has withdrawn its repository-local CEP-018 assurance claim' \
@@ -9950,10 +9963,10 @@ for statement in \
   'The nine Issue #398 checks skip only when authenticated `HOLD` comes from the PR base and the candidate workflow blob equals that base workflow blob; the implementing PR runs all nine' \
   'Every skipped result is unqualified and supplies no D029, release, or GA credit' \
   'The root `AGENTS.md` user-facing product-surface complexity policy and its single subordinate conditional task checkpoint remain FixtureGuard-owned policy without a repository-local CEP-019 adoption claim' \
-  'D024 remains `UNPREPARED`. The development repository remains private. Issue #148 completed only the D025 release-repository creation prerequisite' \
-  'The later complete visibility/privacy audit remains unperformed, and no audit `PASS` is established' \
-  'The checked-in default reactor, artifacts, and ordinary `fixtureguard version` output remain `0.1.0-SNAPSHOT`' \
-  'No visibility audit, public-capability transition, candidate freeze, real credential or key, tag, hosted release or asset upload, attestation, Central deployment or publication, external validation, audit `PASS`, release declaration, readiness, or GA transition is established' \
+  'The D024 release state is `PUBLIC_CAPABILITY_VERIFIED` for the exact release-repository state read back on 2026-12-10 and for no other state. The development repository remains private' \
+  'This state authorizes no later step' \
+  'The checked-in default reactor, artifacts, and ordinary `fixtureprivacylint version` output remain `0.1.0-SNAPSHOT`' \
+  'No candidate freeze, real credential or key, tag, hosted release or asset upload, attestation, Central deployment or publication, external validation, release declaration, readiness, or GA transition is established' \
   'Repository creation does not establish release, publication, audit, readiness, or GA status' \
   'Repository-local or hosted-CI success likewise does not establish those states'; do
   require_normalized_literal "$current_status_path" \
@@ -10035,7 +10048,8 @@ reject_markdown_statement_positive_claim_ci \
   '^issue[[:space:]]+#148[[:space:]]+completed[[:space:]]+only[[:space:]]+the[[:space:]]+d025[[:space:]]+release-repository[[:space:]]+creation[[:space:]]+prerequisite$'
 reject_normalized_sentence_positive_claim_ci "$current_status_path" \
   'positive audit PASS current-status claim is forbidden' \
-  '(^|[.!?][[:space:]]+)[^.!?]{0,64}audit[^.!?]{0,32}(^|[^[:alnum:]_])pass([^[:alnum:]_]|$)[^.!?]*'
+  '(^|[.!?][[:space:]]+)[^.!?]{0,64}audit[^.!?]{0,32}(^|[^[:alnum:]_])pass([^[:alnum:]_]|$)[^.!?]*' \
+  'on 2026-12-10 the human approved audit `pass` for the hosted state of `alloysp/fixtureguard-release` at commit `ecddb721a8a8db6bb8135fecea5f3caa63202f02`; issue #454 record 7584218831 holds the audit and record 7584295754 holds that decision'
 reject_normalized_regex_ci "$current_status_path" \
   'unsupported current release-repository state claim is forbidden' \
   '(^|[.!?][[:space:]]+)[^.!?]{0,64}(d025[[:space:]-]+)?release([[:space:]-]+source)?[[:space:]-]+repository[^.!?]{0,48}(is|remains|continues([[:space:]]+to[[:space:]]+be)?|has[[:space:]]+remained)[[:space:]]+(still[[:space:]]+|currently[[:space:]]+|now[[:space:]]+)?(empty|private|unchanged)([^[:alnum:]_]|$)[^.!?]*'
@@ -10083,11 +10097,11 @@ reject_regex docs/milestones/first-ga.md \
   'milestone mutable checkbox state is forbidden' '^- \[[ xX]\] '
 
 require_navigation_line README.md 'README identity heading is missing' \
-  '# FixtureGuard'
+  '# FixturePrivacyLint'
 require_navigation_line README.md 'README build/validation heading is missing' \
   '## Build and local validation'
 for marker in \
-  'FixtureGuard (project P038) is a local-first, offline checker' \
+  'FixturePrivacyLint (project P038) is a local-first, offline checker' \
   'The public release-source repository is' \
   'The sole project-wide summary of mutable implementation, recovery, validation,' \
   '[current project status](docs/current-status.md)' \
@@ -10116,11 +10130,11 @@ for marker in \
 done
 
 readme_public_commands=(
-  'fixtureguard check --config fixtureguard.yml'
-  'fixtureguard check --config fixtureguard.yml --format text'
-  'fixtureguard check --config fixtureguard.yml --format json'
-  'fixtureguard check --config fixtureguard.yml --format sarif'
-  'fixtureguard version'
+  'fixtureprivacylint check --config fixtureguard.yml'
+  'fixtureprivacylint check --config fixtureguard.yml --format text'
+  'fixtureprivacylint check --config fixtureguard.yml --format json'
+  'fixtureprivacylint check --config fixtureguard.yml --format sarif'
+  'fixtureprivacylint version'
 )
 for command in "${readme_public_commands[@]}"; do
   if [[ $(exact_line_count README.md "$command") != 1 ]]; then
@@ -15547,7 +15561,7 @@ expected_cli_sources=(
   fixtureguard-cli/src/main/java/dev/fixtureguard/cli/DiagnosticV1.java
   fixtureguard-cli/src/main/java/dev/fixtureguard/cli/DiagnosticV1Mapper.java
   fixtureguard-cli/src/main/java/dev/fixtureguard/cli/DiagnosticV1Renderer.java
-  fixtureguard-cli/src/main/java/dev/fixtureguard/cli/FixtureGuardCli.java
+  fixtureguard-cli/src/main/java/dev/fixtureguard/cli/FixturePrivacyLintCli.java
   fixtureguard-cli/src/main/java/dev/fixtureguard/cli/InvalidArtifactVersionException.java
   fixtureguard-cli/src/main/java/dev/fixtureguard/cli/OutputStreamByteChannel.java
   fixtureguard-cli/src/main/java/dev/fixtureguard/cli/RuntimeOutputTransport.java
@@ -15565,8 +15579,8 @@ expected_cli_sources=(
   fixtureguard-cli/src/test/java/dev/fixtureguard/cli/DiagnosticV1MapperTest.java
   fixtureguard-cli/src/test/java/dev/fixtureguard/cli/DiagnosticV1PrivacyTest.java
   fixtureguard-cli/src/test/java/dev/fixtureguard/cli/DiagnosticV1RendererTest.java
-  fixtureguard-cli/src/test/java/dev/fixtureguard/cli/FixtureGuardCliSubprocessTest.java
-  fixtureguard-cli/src/test/java/dev/fixtureguard/cli/FixtureGuardCliTest.java
+  fixtureguard-cli/src/test/java/dev/fixtureguard/cli/FixturePrivacyLintCliSubprocessTest.java
+  fixtureguard-cli/src/test/java/dev/fixtureguard/cli/FixturePrivacyLintCliTest.java
   fixtureguard-cli/src/test/java/dev/fixtureguard/cli/GlobalRawValueLeakageEvidenceTest.java
   fixtureguard-cli/src/test/java/dev/fixtureguard/cli/OutputStreamByteChannelPrivacyTest.java
   fixtureguard-cli/src/test/java/dev/fixtureguard/cli/OutputStreamByteChannelTest.java
@@ -16870,9 +16884,9 @@ cli_artifact_version_loader_privacy_test_path=fixtureguard-cli/src/test/java/dev
 cli_output_stream_channel_path=fixtureguard-cli/src/main/java/dev/fixtureguard/cli/OutputStreamByteChannel.java
 cli_output_stream_channel_test_path=fixtureguard-cli/src/test/java/dev/fixtureguard/cli/OutputStreamByteChannelTest.java
 cli_output_stream_channel_privacy_test_path=fixtureguard-cli/src/test/java/dev/fixtureguard/cli/OutputStreamByteChannelPrivacyTest.java
-cli_launch_path=fixtureguard-cli/src/main/java/dev/fixtureguard/cli/FixtureGuardCli.java
-cli_launch_test_path=fixtureguard-cli/src/test/java/dev/fixtureguard/cli/FixtureGuardCliTest.java
-cli_launch_subprocess_test_path=fixtureguard-cli/src/test/java/dev/fixtureguard/cli/FixtureGuardCliSubprocessTest.java
+cli_launch_path=fixtureguard-cli/src/main/java/dev/fixtureguard/cli/FixturePrivacyLintCli.java
+cli_launch_test_path=fixtureguard-cli/src/test/java/dev/fixtureguard/cli/FixturePrivacyLintCliTest.java
+cli_launch_subprocess_test_path=fixtureguard-cli/src/test/java/dev/fixtureguard/cli/FixturePrivacyLintCliSubprocessTest.java
 
 for path in \
   "$cli_artifact_version_loader_path" \
@@ -16920,7 +16934,7 @@ for import_line in \
     "$import_line"
 done
 for exact_call in \
-  'loadForTest(FixtureGuardCli.class.getClassLoader())|1' \
+  'loadForTest(FixturePrivacyLintCli.class.getClassLoader())|1' \
   'classLoader.getResources(|1' \
   'resources.hasMoreElements()|2' \
   'resources.nextElement()|1' \
@@ -17174,10 +17188,10 @@ done
 
 require_line "$cli_launch_path" \
   'FixtureGuard CLI launch type invalid' \
-  'public final class FixtureGuardCli {'
+  'public final class FixturePrivacyLintCli {'
 require_line "$cli_launch_path" \
   'FixtureGuard CLI launch constructor invalid' \
-  '    private FixtureGuardCli() {}'
+  '    private FixturePrivacyLintCli() {}'
 require_line "$cli_launch_path" \
   'FixtureGuard CLI launch method invalid' \
   '    public static void main(String[] arguments) {'
@@ -17195,10 +17209,10 @@ if [[ $(grep -Ec \
         '^[[:space:]]+(public|protected|private)[[:space:]]+([A-Za-z0-9_<>,.?]+[[:space:]]+)+[A-Za-z][A-Za-z0-9_]*[[:space:]]*[(]' \
         "$cli_launch_path" 2>/dev/null || true) != 1 ||
       $(grep -Ec \
-        '^[[:space:]]+(public|protected|private)?[[:space:]]*FixtureGuardCli[[:space:]]*[(]' \
+        '^[[:space:]]+(public|protected|private)?[[:space:]]*FixturePrivacyLintCli[[:space:]]*[(]' \
         "$cli_launch_path" 2>/dev/null || true) != 1 ||
       $(literal_count "$cli_launch_path" \
-        'private FixtureGuardCli()') != 1 ]]; then
+        'private FixturePrivacyLintCli()') != 1 ]]; then
   fail 'FixtureGuard CLI launch member inventory invalid' "$cli_launch_path"
 fi
 for launch_call in \
@@ -17284,7 +17298,7 @@ for evidence in \
   'System.getProperty("surefire.test.class.path")' \
   'System.getProperty("java.home")' \
   'command.add("-cp")' \
-  'command.add("dev.fixtureguard.cli.FixtureGuardCli")' \
+  'command.add("dev.fixtureguard.cli.FixturePrivacyLintCli")' \
   'new ProcessBuilder(command).start()' \
   'process.waitFor(20, TimeUnit.SECONDS)' \
   'fixtureguard.version.v1 artifactVersion=0.1.0-SNAPSHOT' \
@@ -17460,7 +17474,7 @@ for literal in \
   'requiresOnline = false' \
   'requiresDependencyResolution = ResolutionScope.NONE' \
   'requiresDependencyCollection = ResolutionScope.NONE' \
-  '@Parameter(property = "fixtureguard.config")' \
+  '@Parameter(property = "fixtureprivacylint.config")' \
   'private String config;' \
   '@Parameter(defaultValue = "${project}", readonly = true, required = true)' \
   'private MavenProject project;' \
@@ -17696,7 +17710,7 @@ require_line fixtureguard-maven-plugin/src/it/root-excluded/invoker.properties \
   'Maven root-excluded entry project missing' 'invoker.project = child-a/pom.xml'
 require_line fixtureguard-maven-plugin/src/it/property-only-clean/invoker.properties \
   'Maven property-only configuration vector missing' \
-  'invoker.goals = verify -Dfixtureguard.config=fixtureguard.yml'
+  'invoker.goals = verify -Dfixtureprivacylint.config=fixtureguard.yml'
 expected_maven_failure_cases=(
   blank-config
   expired-waiver
@@ -17739,9 +17753,9 @@ maven_integrity_roots=(
   fixtureguard-maven-plugin/src/it
 )
 maven_integrity_digests=(
-  c9424c7796536c069b6a435b36af8d25653303ee6c07a5d80cdd1c48845e9e82
-  5595caf6a7381a0f516f3b3a3794f40bc62ba3ebdcd7e44502908096900bdce4
-  0bf9d4f349a3d954f4a193d3b8de50f851abcd628edda01b561c5ac1ab035192
+  93a91f8c5594d350557f5c1ffd3a94d2a07baf065710589ada37c75f9f3a9a52
+  48ac23acae6669f806f9699ed1ba992a1d3c2122c07c397313a003103666d92e
+  3fb85eaf27248c262d8a9fe2938ea353ddd75d579acba5895fc4c9003fd698f1
 )
 for index in "${!maven_integrity_roots[@]}"; do
   if [[ $(maven_tree_digest "${maven_integrity_roots[$index]}") != \
@@ -18346,7 +18360,7 @@ require_literal README.md 'explicit batch bounded-result status missing' 'This s
 require_literal README.md 'bounded canonical text renderer status missing' \
   'canonical D019 text rendering of that same safe model through `CanonicalReportV1TextRenderer`'
 require_literal README.md 'package-stage primary artifact status missing' \
-  'fixtureguard-cli/target/fixtureguard-cli-0.1.0-SNAPSHOT.jar'
+  'fixtureguard-cli/target/fixtureprivacylint-cli-0.1.0-SNAPSHOT.jar'
 readme_local_commands=(
   './mvnw --version'
   './mvnw -B -ntp -pl fixtureguard-core -Dtest=FixtureSelectorTest,FixtureSelectionPrivacyTest test'
@@ -18701,7 +18715,7 @@ for path in "${implementation_status_paths[@]}"; do
   reject_regex "$path" 'French-phone international value is forbidden in documentation' '(^|[^[:alnum:]])([+]33|0033)[1-9][0-9]{8}([^[:alnum:]]|$)'
 done
 
-require_literal README.md 'identity contract missing' 'FixtureGuard (project P038)'
+require_literal README.md 'identity contract missing' 'FixturePrivacyLint (project P038)'
 require_literal README.md 'repository contract missing' '`AlloysP/fixtureguard`'
 require_literal README.md 'limited implementation boundary missing' \
   'Core separately implements configuration location, stable Java-only no-follow control acquisition and revalidation, real repository-root/path resolution, control identity and fixture exclusion, parser integration, detector-set resolution, optional waiver loading, and immutable complete selected/loaded fixture publication.'
@@ -19084,8 +19098,8 @@ for requirement in "${readiness_test_requirements[@]}"; do
     'local readiness focused-test evidence missing' "$requirement"
 done
 
-require_literal docs/reference/cli.md 'check command missing' 'fixtureguard check --config fixtureguard.yml'
-require_literal docs/reference/cli.md 'version command missing' 'fixtureguard version'
+require_literal docs/reference/cli.md 'check command missing' 'fixtureprivacylint check --config fixtureguard.yml'
+require_literal docs/reference/cli.md 'version command missing' 'fixtureprivacylint version'
 require_literal docs/reference/cli.md 'exit 0 contract missing' '| `0` |'
 require_literal docs/reference/cli.md 'exit 1 contract missing' '| `1` |'
 require_literal docs/reference/cli.md 'exit 2 contract missing' '| `2` |'
@@ -19950,7 +19964,7 @@ require_line "$d020_cli_path" 'D020 version byte grammar invalid' \
   'fixtureguard.version.v1 artifactVersion=<version-token>'
 require_normalized_literal "$d020_cli_path" \
   'D020 successful version exit/channel rule missing' \
-  'For a valid `fixtureguard version` whose artifact-version value is valid, the class-name CLI exits `0`, writes exactly this one line to standard output, and writes nothing to standard error:'
+  'For a valid `fixtureprivacylint version` whose artifact-version value is valid, the class-name CLI exits `0`, writes exactly this one line to standard output, and writes nothing to standard error:'
 require_normalized_literal "$d020_cli_path" \
   'D020 version UTF-8 and BOM rule missing' \
   'The bytes are UTF-8 without BOM.'
@@ -19972,7 +19986,7 @@ require_normalized_regex "$d020_cli_path" \
   '(no|prohibit(s)?|forbid(s)?)[^.]{0,256}v[^.]{0,96}(prefix|build metadata|[+]build)[^.]{0,256}(whitespace|non-ASCII)'
 require_normalized_literal "$d020_cli_path" \
   'D020 semantic artifact-version source missing' \
-  'declared version of the running `dev.fixtureguard:fixtureguard-cli` artifact'
+  'declared version of the running `io.github.alloysp:fixtureprivacylint-cli` artifact'
 require_normalized_literal "$d020_cli_path" \
   'D020 version mechanism neutrality missing' \
   'D020 prescribes no embedding, storage, extraction, injection, resource, manifest, generated source, or other mechanism.'
@@ -19985,7 +19999,7 @@ reject_normalized_positive_claim_ci "$d020_cli_path" \
   '[^.!?]{0,128}(manifest|resource|package[[:space:]-]+metadata|system[[:space:]-]+property|environment[[:space:]-]+variable)'
 require_normalized_literal "$d020_cli_path" \
   'D024 selected release-version projection and default boundary missing' \
-  'D024 selects `1.0.0` as the first-public token. The checked-in default build and ordinary `fixtureguard version` output remain `0.1.0-SNAPSHOT`; the explicit credential-free candidate invocation projects exact `1.0.0` into the candidate CLI artifact and version output without changing tracked files or refs. This is local non-live candidate evidence only.'
+  'D024 selects `1.0.0` as the first-public token. The checked-in default build and ordinary `fixtureprivacylint version` output remain `0.1.0-SNAPSHOT`; the explicit credential-free candidate invocation projects exact `1.0.0` into the candidate CLI artifact and version output without changing tracked files or refs. This is local non-live candidate evidence only.'
 require_normalized_literal "$d020_cli_path" \
   'D020 missing/invalid artifact version mapping missing' \
   'Missing or syntactically invalid artifact-version data produces exit `2` with category `tool-failure`;'
@@ -20707,7 +20721,7 @@ if [[ $(exact_line_count docs/milestones/first-ga.md \
 fi
 require_normalized_regex docs/milestones/first-ga.md \
   'D025 milestone repository-role cut line incomplete' \
-  'D025 supersedes only D024.*AlloysP/fixtureguard` itself.*AlloysP/fixtureguard` is the private development repository and authority history.*D025 adoption cut line.*INDETERMINATE.*AlloysP/fixtureguard-release` is the selected public release-source repository'
+  'D025 supersedes only D024.*AlloysP/fixtureguard` itself.*AlloysP/fixtureguard` is the private development repository and authority history.*D025 adoption cut line.*INDETERMINATE.*AlloysP/fixtureprivacylint` is the selected public release-source repository'
 require_normalized_regex docs/milestones/first-ga.md \
   'D025 milestone authority-only boundary incomplete' \
   'This authority change itself creates no repository.*export.*workflow.*branch.*tag.*release.*setting.*credential.*signature.*attestation.*Central deployment.*publication.*GA state.*D028 below adopts exact Issue #149 Candidate 1.*mandatory release-source export and provenance contract.*neither decision can advance a D024/D025 release gate merely by being adopted.*human controlled'
@@ -22619,11 +22633,12 @@ fi
 # D034 decision guard END
 
 # D036 decision guard BEGIN
-# The selected defaults derive from merged SNR-R002 v1.11.0; all twenty
-# project values derive from the Human's direct 2026-12-03 selections.
+# The selected defaults derive from merged SNR-R002 v1.11.0; the twenty
+# project values derive from the Human's direct 2026-12-03 selections, as
+# amended by the three direct 2026-12-09 selections of Issue #452.
 # Neither the checked-out candidate nor this guard is its own authority.
-d036_agents_expected_sha256=453f6769a357b0f0f485048d8580a5e1ad35df8102009ccba75f302959f574c1
-d036_decision_expected_sha256=0359288633e8f1a8f0d4033f4d1c007d7da4b8cde9a58ec56e96517b92a51d6a
+d036_agents_expected_sha256=b0775751e9c6232b1a1b3050e0bd9f1b7c306884ae7b171723767bbd1de454e4
+d036_decision_expected_sha256=85c423717965de7438bbfbf5e14f25f82a6a186b0457870343513146fa986bae
 if python3 - "$d036_agents_expected_sha256" "$d036_decision_expected_sha256" 2>/dev/null <<'PY_D036'
 import hashlib
 from pathlib import Path
@@ -22634,9 +22649,9 @@ import sys
 HEADING = "## D036 — Git-owned SNR preference authority"
 ROWS = (
     "| architecture_simplicity | VERY_HIGH | VERY_HIGH | VERY_HIGH |",
-    "| reliability_margin | NEUTRAL | LESS_MARGIN:HIGH | LESS_MARGIN:HIGH |",
+    "| reliability_margin | NEUTRAL | LESS_MARGIN:MEDIUM | LESS_MARGIN:MEDIUM |",
     "| protection_margin | NEUTRAL | LESS_MARGIN:MEDIUM | LESS_MARGIN:MEDIUM |",
-    "| maintenance_ease | HIGH | VERY_HIGH | VERY_HIGH |",
+    "| maintenance_ease | HIGH | HIGH | HIGH |",
     "| cash_frugality | VERY_HIGH | VERY_HIGH | VERY_HIGH |",
     "| C5 | HIGH | VERY_HIGH | VERY_HIGH |",
     "| gate_change_willingness | LAWFUL_CHANGE:MEDIUM | LAWFUL_CHANGE:VERY_HIGH | LAWFUL_CHANGE:VERY_HIGH |",
@@ -22644,7 +22659,7 @@ ROWS = (
     "| marketing_intensity | ASSERTIVE:MEDIUM | ASSERTIVE:MEDIUM | ASSERTIVE:MEDIUM |",
     "| ui_simplicity | VERY_HIGH | VERY_HIGH | VERY_HIGH |",
     "| text_clarity | HIGH | VERY_HIGH | VERY_HIGH |",
-    "| work_completion_speed | HIGH | VERY_HIGH | VERY_HIGH |",
+    "| work_completion_speed | HIGH | HIGH | HIGH |",
     "| delivery_horizon_bias | SHORT_TERM:SMALL | SHORT_TERM:SMALL | SHORT_TERM:SMALL |",
     "| internal_compactness | HIGH | HIGH | HIGH |",
     "| discretionary_controls | FEWER:HIGH | FEWER:HIGH | FEWER:HIGH |",
@@ -22984,7 +22999,7 @@ HEADER = (
 )
 SEPARATOR = "| --- | --- | --- | --- | --- | --- | --- | --- |"
 STAGES = (
-    ("L1", "L1 local candidate qualification — local-only; D024 stays UNPREPARED"),
+    ("L1", "L1 local candidate qualification — local-only; no D024 state change"),
     ("L2", "L2 incident-history check — historical-only"),
     ("L3", "L3 documentation provenance — qualification-only"),
     ("L4", "L4 export primitives — implemented component only"),
@@ -23008,7 +23023,7 @@ MARKERS = {
         ("D024", "current status"),
         ("ChatGPT or operator", "repository-local"),
         ("source-commit=<exact>", "repository-state=clean", "synthetic material only"),
-        ("local-qualification=<complete>", "candidate-inventory=<structural>", "release-state=UNPREPARED"),
+        ("local-qualification=<complete>", "candidate-inventory=<structural>", "release-state=unchanged"),
         ("exact commit", "no audit, publication, readiness, or GA state"),
         ("credential-free", "non-live local qualification"),
         ("repository is dirty", "owner check is missing", "live credential or hosted mutation"),
@@ -23035,7 +23050,7 @@ MARKERS = {
         ("D028", "current status"),
         ("Issue #323",),
         ("component=manifest-tree-provenance", "fixtures=synthetic", "target-access=none"),
-        ("primitive-status=implemented", "complete-exporter-status=unimplemented", "release-state=UNPREPARED"),
+        ("primitive-status=implemented", "complete-exporter-status=unimplemented", "release-state=unchanged"),
         ("deterministic identities", "bounded provenance construction", "read-only verifier"),
         ("repository-local component evidence", "no nomination, export, or target operation"),
         ("component evidence is mistaken", "production export", "release progress"),
@@ -23044,7 +23059,7 @@ MARKERS = {
         ("D030", "current status"),
         ("Issue #324",),
         ("component=paired-attempt-lifecycle", "fixtures=synthetic", "cleanup-authority=none"),
-        ("lifecycle-status=implemented", "stage-acceptance-status=unimplemented", "release-state=UNPREPARED"),
+        ("lifecycle-status=implemented", "stage-acceptance-status=unimplemented", "release-state=unchanged"),
         ("paired fresh roots", "whole-attempt abandonment", "custody only"),
         ("repository-local component evidence", "no staging or cleanup action"),
         ("abandoned root or result is reused", "cleanup is inferred", "custody is ended early"),
@@ -23069,7 +23084,7 @@ MARKERS = {
     ),
     "R3": (
         ("D024", "D025"),
-        ("Human auditor", "AlloysP/fixtureguard-release"),
+        ("Human auditor", "AlloysP/fixtureprivacylint"),
         ("hosted-inventory=<complete>", "audit-scope=<all-refs-objects-and-hosted-surfaces>", "audited-state=<exact>"),
         ("audit-result=PASS", "audited-state=<exact>", "release-state=VISIBILITY_AUDIT_PASSED"),
         ("zero unresolved FAIL or INDETERMINATE", "does not change visibility"),
@@ -23134,7 +23149,7 @@ MARKERS = {
         ("D024", "D025"),
         ("Human maintainer", "GitHub publication"),
         ("github-publish-authorization=<Human>", "Central-closure=<verified>", "GitHub-draft=<unchanged-complete>"),
-        ("GitHub-release=FixtureGuard-1.0.0", "publication-request-count=1", "release-state=GITHUB_PUBLISHING"),
+        ("GitHub-release=FixturePrivacyLint-1.0.0", "publication-request-count=1", "release-state=GITHUB_PUBLISHING"),
         ("tag, source commit, title, assets, digests", "publishing once"),
         ("exact GitHub publication authorization", "no agent, automation, document, guard, or CI result may supply it"),
         ("authorization is absent, swapped, stale, or contradictory", "one permitted retry"),
@@ -23322,7 +23337,7 @@ try:
             reject()
     normalized = re.sub(r"\s+", " ", text).strip()
     for required in (
-        "The current release state is `UNPREPARED`.",
+        "The current release state is recorded only in that summary.",
         "D026 and D027 are incident-only historical authority.",
         "#323 supplies D028 primitives, #324 supplies D030 lifecycle ownership, #325 owns isolated stage completeness and build acceptance, and #321 owns later end-to-end export integration.",
         "Central is always first.",
@@ -23522,6 +23537,8 @@ require_normalized_regex docs/decisions.md \
   'combined form produced two executions with a non-parent root binding and four with an inherited parent binding'
 
 for path in "${d021_contract_documents[@]}"; do
+  d021_product=FixturePrivacyLint d021_property=fixtureprivacylint.config
+  [[ $path == docs/decisions.md ]] && d021_product=FixtureGuard d021_property=fixtureguard.config
   require_literal "$path" 'D021 sole check goal missing' \
     'The sole first-GA Maven goal is `check`.'
   require_literal "$path" 'D021 exact goal-name metadata missing' \
@@ -23555,7 +23572,7 @@ for path in "${d021_contract_documents[@]}"; do
     '[Ee]xecution-level `<inherited>false</inherited>` affects children only through POM inheritance.*[Aa]ggregation by itself never copies a plugin execution into a module[^.]{0,16}model'
   require_normalized_regex "$path" \
     'D021 binding-project definition missing' \
-    'binding project[^.]{0,96}project whose own POM[^.]{0,64}(locally )?declares the FixtureGuard execution'
+    'binding project[^.]{0,96}project whose own POM[^.]{0,64}(locally )?declares the '"$d021_product"' execution'
 
   require_normalized_regex "$path" \
     'D021 supported lifecycle binding project missing' \
@@ -23564,10 +23581,10 @@ for path in "${d021_contract_documents[@]}"; do
     'project/build/plugins/plugin/executions/execution'
   require_normalized_regex "$path" \
     'D021 exact lifecycle execution shape missing' \
-    'locally declares exactly one FixtureGuard execution[^.]{0,256}exactly one `check` goal[^.]{0,128}(phase )?`verify`[^.]{0,128}<inherited>false</inherited>'
+    'locally declares exactly one '"$d021_product"' execution[^.]{0,256}exactly one `check` goal[^.]{0,128}(phase )?`verify`[^.]{0,128}<inherited>false</inherited>'
   require_normalized_regex "$path" \
     'D021 effective-build execution inventory missing' \
-    'binding project[^.]{0,96}effective build[^.]{0,96}(one|that) execution[^.]{0,192}no other selected project[^.]{0,96}FixtureGuard execution'
+    'binding project[^.]{0,96}effective build[^.]{0,96}(one|that) execution[^.]{0,192}no other selected project[^.]{0,96}'"$d021_product"' execution'
   require_normalized_regex "$path" \
     'D021 binding-project inclusion missing' \
     '(invocation|lifecycle request)[^.]{0,96}includes? the binding project'
@@ -23590,7 +23607,7 @@ for path in "${d021_contract_documents[@]}"; do
     'execution ID[^.]{0,96}(shown |example )?filename[^.]{0,96}illustrative[^.]{0,96}(not compatibility tokens?|not normative)'
   require_normalized_regex "$path" \
     'D021 property-only configuration form missing' \
-    '(entire )?`<configuration>` block may be omitted[^.]{0,128}`-Dfixtureguard[.]config=[.][.][.]`[^.]{0,96}(supplies|provides) `?config`?'
+    '(entire )?`<configuration>` block may be omitted[^.]{0,128}`-D'"$d021_property"'=[.][.][.]`[^.]{0,96}(supplies|provides) `?config`?'
   require_normalized_regex "$path" \
     'D021 parent-independent lifecycle result missing' \
     '(produces|performs|executes)[^.]{0,96}exactly one semantic execution[^.]{0,96}(binding project|aggregator)[^.]{0,128}none[^.]{0,64}children[^.]{0,128}(whether or not|regardless of)[^.]{0,64}parent'
@@ -23602,10 +23619,10 @@ for path in "${d021_contract_documents[@]}"; do
     '([Dd]escriptor-only[^.]{0,64}`inheritByDefault=false`|[Dd]escriptor-only inheritance metadata|Mojo descriptor `inheritByDefault=false`)[^.]{0,128}(not a substitute|unsupported|three)'
   require_normalized_regex "$path" \
     'D021 unsupported lifecycle inventory missing' \
-    '`pluginManagement`.*profile.*external parent.*non-root binding.*child redeclaration.*multiple FixtureGuard executions.*(phases other than|phase other than) `verify`.*omit.*declaring aggregator'
+    '`pluginManagement`.*profile.*external parent.*non-root binding.*child redeclaration.*multiple '"$d021_product"' executions.*(phases other than|phase other than) `verify`.*omit.*declaring aggregator'
   require_normalized_regex "$path" \
     'D021 root-excluded zero-result behavior missing' \
-    '(child-only|root-[[:space:]]*excluded).*lifecycle invocation[^.]{0,96}(executes|runs) FixtureGuard zero times[^.]{0,96}produces no FixtureGuard result.*never a clean FixtureGuard result'
+    '(child-only|root-[[:space:]]*excluded).*lifecycle invocation[^.]{0,96}(executes|runs) '"$d021_product"' zero times[^.]{0,96}produces no '"$d021_product"' result.*never a clean '"$d021_product"' result'
   require_normalized_regex "$path" \
     'D021 runtime suppression prohibition missing' \
     '(adapter|Mojo)[^.]{0,96}(performs|uses|adds)[[:space:]]+no[^.]{0,96}runtime suppression[^.]{0,192}(shared-marker|marker|session suppression)'
@@ -23615,7 +23632,7 @@ for path in "${d021_contract_documents[@]}"; do
     '[Dd]irect invocation[^.]{0,128}supported only for one unambiguous (Maven )?(entry|execution) project'
   require_normalized_regex "$path" \
     'D021 exact direct request shape missing' \
-    '[Ee]xactly one direct FixtureGuard `check` goal token[^.]{0,192}no lifecycle phase[^.]{0,128}activates a bound FixtureGuard execution'
+    '[Ee]xactly one direct '"$d021_product"' `check` goal token[^.]{0,192}no lifecycle phase[^.]{0,128}activates a bound '"$d021_product"' execution'
   require_normalized_regex "$path" \
     'D021 direct root form missing' \
     '[Rr]oot form[^.]{0,160}top-level aggregator[^.]{0,96}entry project[^.]{0,96}(working directory|`-f`)[^.]{0,128}executes once'
@@ -23638,11 +23655,11 @@ for path in "${d021_contract_documents[@]}"; do
   require_normalized_literal "$path" 'D021 exact config parameter missing' \
     'exactly one semantically required parameter named `config`'
   require_literal "$path" 'D021 exact config property missing' \
-    '`fixtureguard.config`'
+    "\`$d021_property\`"
   require_literal "$path" 'D021 explicit XML input missing' \
     '<config>fixtureguard.yml</config>'
   require_literal "$path" 'D021 explicit property input missing' \
-    '-Dfixtureguard.config=fixtureguard.yml'
+    "-D$d021_property=fixtureguard.yml"
   require_normalized_regex "$path" \
     'D021 missing, null, empty, or blank mapping missing' \
     '[Mm]issing,[[:space:]]+null,[[:space:]]+empty,[[:space:]]+or[[:space:]]+blank[^.]{0,128}before[^.]{0,64}core[^.]{0,96}invalid-configuration'
@@ -23676,6 +23693,8 @@ for path in "${d021_contract_documents[@]}"; do
 done
 
 for path in "${d021_contract_documents[@]}"; do
+  d021_product=FixturePrivacyLint d021_property=fixtureprivacylint.config
+  [[ $path == docs/decisions.md ]] && d021_product=FixtureGuard d021_property=fixtureguard.config
   require_normalized_regex "$path" 'D021 same-report D019 rendering missing' \
     '(same exact semantic report|exact complete semantic report unchanged)[^.]{0,160}existing D019 canonical text renderer exactly once'
   require_normalized_regex "$path" 'D021 complete framing validation missing' \
@@ -23689,7 +23708,7 @@ for path in "${d021_contract_documents[@]}"; do
   require_normalized_regex "$path" 'D021 exact D019 payload identity missing' \
     '(message payload is exactly|message payload equals|message payload is exactly the corresponding|Java message payload is exactly)[^.]{0,64}D019 line'
   require_normalized_regex "$path" 'D021 Maven framing exclusion missing' \
-    'Maven-added prefixes,[^.]{0,64}colors,[^.]{0,64}timestamps,[^.]{0,64}(channel )?routing,[^.]{0,64}quiet[^.]{0,192}outside FixtureGuard[^.]{0,32}(output )?contract'
+    'Maven-added prefixes,[^.]{0,64}colors,[^.]{0,64}timestamps,[^.]{0,64}(channel )?routing,[^.]{0,64}quiet[^.]{0,192}outside '"$d021_product"'[^.]{0,32}(output )?contract'
   require_normalized_regex "$path" 'D021 complete clean return behavior missing' \
     '(logs the complete D019 clean text and returns normally|complete clean report[^.]{0,192}logs[^.]{0,96}and returns normally)'
   require_literal "$path" 'D021 findings exception sentence missing' \
@@ -23738,7 +23757,7 @@ for path in "${d021_contract_documents[@]}"; do
   else
     require_normalized_literal "$path" \
       'D021 reference D024 selection and absent implementation boundary missing' \
-      'D024 selects the shared `1.0.0` Central identity and the required metadata, signing, checksums, provenance, and publication state machine. Only its credential-free, non-live local candidate-assembly and validation slice is implemented; live plugin execution, credentials, real-key signing, hosted release/channel preparation, repository settings, installed-command delivery, external/commercial/client/large-corpus validation, and GA readiness remain unimplemented.'
+      'D024 selects the shared `1.0.0` Central identity and the required metadata, signing, checksums, provenance, and publication state machine. Only its credential-free, non-live local candidate-assembly and validation slice is implemented; live plugin execution, credentials, real-key signing, hosted release/channel preparation, repository settings, installed-command delivery, external/commercial/client/large-corpus validation, and GA readiness remain deferred or unimplemented.'
   fi
 done
 
@@ -23755,6 +23774,8 @@ d021_status_documents=(
   docs/reference/text-report-v1.md
 )
 for path in "${d021_status_documents[@]}"; do
+  d021_product=FixturePrivacyLint d021_property=fixtureprivacylint.config
+  [[ $path == docs/decisions.md ]] && d021_product=FixtureGuard d021_property=fixtureguard.config
   mutable_status_authority_document "$path" && continue
   require_literal "$path" 'D021 adopted authority status missing' 'D021'
   require_normalized_regex "$path" \
@@ -23783,7 +23804,7 @@ for path in "${d021_status_documents[@]}"; do
     '[Ss]upported direct (use|invocation).*(exactly one|one unambiguous|sole|one) (Maven )?(entry POM|entry project|executing project|execution project).*(working directory|`-f`)'
   require_normalized_regex "$path" \
     'D021 root-excluded zero-result status missing' \
-    '(child-only|root-[[:space:]]*excluded|[Ee]xcluding (that|the declaring) aggregator).*(executes FixtureGuard zero times|schedules zero FixtureGuard executions).*produces no FixtureGuard result.*(never|not) a clean (FixtureGuard )?result'
+    '(child-only|root-[[:space:]]*excluded|[Ee]xcluding (that|the declaring) aggregator).*(executes '"$d021_product"' zero times|schedules zero '"$d021_product"' executions).*produces no '"$d021_product"' result.*(never|not) a clean ('"$d021_product"' )?result'
   reject_normalized_regex_ci "$path" 'stale D021 proposal status is forbidden' \
     '(proposed[[:space:]]+d021|d021[[:space:]-]+proposal|d021[^.]{0,160}(non-authoritative|pending|unmerged|future decision)|if[[:space:]]+d021[[:space:]]+is[[:space:]]+(manually[[:space:]]+)?merged|d021[^.]{0,160}until[^.]{0,64}(manual[[:space:]]+)?merge)'
   reject_normalized_regex_ci "$path" \
@@ -24565,11 +24586,11 @@ for form in "${d023_accepted_forms[@]}"; do
   require_line docs/decisions.md 'D023 accepted command form missing' "$form"
 done
 d023_cli_forms=(
-  'fixtureguard check --config fixtureguard.yml'
-  'fixtureguard check --config fixtureguard.yml --format text'
-  'fixtureguard check --config fixtureguard.yml --format json'
-  'fixtureguard check --config fixtureguard.yml --format sarif'
-  'fixtureguard version'
+  'fixtureprivacylint check --config fixtureguard.yml'
+  'fixtureprivacylint check --config fixtureguard.yml --format text'
+  'fixtureprivacylint check --config fixtureguard.yml --format json'
+  'fixtureprivacylint check --config fixtureguard.yml --format sarif'
+  'fixtureprivacylint version'
 )
 for form in "${d023_cli_forms[@]}"; do
   require_line "$d023_cli_reference" 'D023 normative CLI form missing' "$form"
@@ -24755,7 +24776,7 @@ reject_normalized_regex_ci docs/decisions.md \
 # the explanatory checks keep failures reviewable. This guard is deliberately
 # absent from every digest and therefore cannot satisfy its own assertions.
 issue109_bound_content_digests=(
-  '8acf98d3e18fe9da75be32effe55574074842b2ef06342db780b050327637263 fixtureguard-core/pom.xml'
+  '0086fb6ee8bafd919120e73223a48fef783478e7de18d3652d27eb72a6e49ab8 fixtureguard-core/pom.xml'
   'cfb26b723cb87b76c8a0d54f0753cfd12aaf3999cb6248d53b99e3c94d4d97e9 fixtureguard-core/src/main/java/dev/fixtureguard/core/report/CanonicalReportV1SarifRenderer.java'
   'defb0d557e80fceefd12a70ed1920eade828f9a14419ede6773f8cf9fbec2fca fixtureguard-core/src/test/java/dev/fixtureguard/core/report/CanonicalReportV1SarifRendererTest.java'
   '22c7fc5191069428fc6273119fec349c01dbab164b3415e68c8cb0afdf2be089 fixtureguard-core/src/test/java/dev/fixtureguard/core/report/CanonicalReportV1SarifRendererPrivacyTest.java'
@@ -25395,7 +25416,7 @@ for path in "${issue96_status_documents[@]}"; do
   for literal in \
     'CallerSuppliedInvocationCoordinator' \
     'OutputStreamByteChannel' \
-    'dev.fixtureguard.cli.FixtureGuardCli' \
+    'dev.fixtureguard.cli.FixturePrivacyLintCli' \
     'public static void main(String[] arguments)' \
     'dev/fixtureguard/cli/artifact-version.txt' \
     '0.1.0-SNAPSHOT' \
@@ -25442,7 +25463,7 @@ for path in "${issue96_status_documents[@]}"; do
     'package-private[^!?]{0,96}OutputStreamByteChannel[^!?]{0,256}(delegat[^!?]{0,96}(supplied-array|supplied array)|(supplied-array|supplied array)[^!?]{0,96}write)[^!?]{0,128}flush[^!?]{0,160}(without|no)[^!?]{0,48}copy[^!?]{0,96}retry[^!?]{0,96}switch[^!?]{0,96}close'
   require_normalized_regex "$path" \
     'class-name CLI sole launch and final exit status missing' \
-    '(sole public[^!?]{0,128}(launch class|FixtureGuardCli)|FixtureGuardCli[^!?]{0,128}sole public)[^!?]{0,640}(exactly one|one)[^!?]{0,128}System[.]exit[(]int[)]'
+    '(sole public[^!?]{0,128}(launch class|FixturePrivacyLintCli)|FixturePrivacyLintCli[^!?]{0,128}sole public)[^!?]{0,640}(exactly one|one)[^!?]{0,128}System[.]exit[(]int[)]'
   require_normalized_regex "$path" \
     'class-name CLI fatal and exit-application propagation status missing' \
     '([Ff]atal[^!?]{0,48}`?Error`?[^!?]{0,128}(exit[- ]application|exit application)[^!?]{0,128}(not caught|propagat)|[Cc]atches? neither[^!?]{0,96}fatal[^!?]{0,48}`?Error`?[^!?]{0,96}(exit[- ]application|exit application))'
@@ -25490,10 +25511,10 @@ for path in "${issue98_status_documents[@]}"; do
   fi
   require_normalized_regex "$path" \
     'package-stage primary shaded artifact status missing' \
-    '[Mm]aven package (now )?replaces[^!?]{0,160}CLI.s primary artifact[^!?]{0,160}self-contained[^!?]{0,64}reproducible shaded JAR[^!?]{0,192}fixtureguard-cli/target/fixtureguard-cli-0[.]1[.]0-SNAPSHOT[.]jar'
+    '[Mm]aven package (now )?replaces[^!?]{0,160}CLI.s primary artifact[^!?]{0,160}self-contained[^!?]{0,64}reproducible shaded JAR[^!?]{0,192}fixtureguard-cli/target/fixtureprivacylint-cli-0[.]1[.]0-SNAPSHOT[.]jar'
   require_normalized_regex "$path" \
     'package-stage sole Main-Class status missing' \
-    'fixtureguard-cli/target/fixtureguard-cli-0[.]1[.]0-SNAPSHOT[.]jar[^!?]{0,256}(exact sole|sole exact)[^!?]{0,64}Main-Class[^!?]{0,96}dev[.]fixtureguard[.]cli[.]FixtureGuardCli'
+    'fixtureguard-cli/target/fixtureprivacylint-cli-0[.]1[.]0-SNAPSHOT[.]jar[^!?]{0,256}(exact sole|sole exact)[^!?]{0,64}Main-Class[^!?]{0,96}dev[.]fixtureguard[.]cli[.]FixturePrivacyLintCli'
   require_normalized_regex "$path" \
     'package-stage reproducibility verifier status missing' \
     'scripts/package-check[.]sh[^!?]{0,192}(two independent clean package builds[^!?]{0,64}byte-identical|two byte-identical clean( package)? builds)'
@@ -25515,7 +25536,7 @@ for path in "${issue98_status_documents[@]}"; do
   if [[ $path == AGENTS.md ]]; then
     require_normalized_regex "$path" \
       'D024 local candidate and live-operation boundary missing' \
-      'Issue #140 implements only D024.s credential-free, non-live repository-local candidate-assembly and validation slice[^!?]{0,512}checked-in default reactor[^!?]{0,256}0[.]1[.]0-SNAPSHOT[^!?]{0,2048}D024 remains `UNPREPARED`'
+      'Issue #140 implements only D024.s credential-free, non-live repository-local candidate-assembly and validation slice[^!?]{0,512}checked-in default reactor[^!?]{0,256}0[.]1[.]0-SNAPSHOT[^!?]{0,2048}current D024 state is recorded only in `docs/current-status[.]md`'
   elif [[ $path == docs/decisions.md ]]; then
     require_normalized_regex "$path" \
       'selected release contract and implementation boundary missing' \
@@ -27013,7 +27034,7 @@ d018_contract_owner_kinds=(
   section
 )
 d018_contract_owner_markers=(
-  '- Under D018, FixtureGuard does not promise integrity'
+  '- Under D018, FixturePrivacyLint does not promise integrity'
   '## D018 — Stable control-handle architecture'
   '### D018 control-acquisition threat boundary'
   '### D018 stable-control acquisition boundary'

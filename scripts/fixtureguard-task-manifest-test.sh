@@ -4633,9 +4633,9 @@ class Qualification(unittest.TestCase):
                          "## D036 — Git-owned SNR preference authority")
         self.assertEqual(namespace["ROWS"], (
             "| architecture_simplicity | VERY_HIGH | VERY_HIGH | VERY_HIGH |",
-            "| reliability_margin | NEUTRAL | LESS_MARGIN:HIGH | LESS_MARGIN:HIGH |",
+            "| reliability_margin | NEUTRAL | LESS_MARGIN:MEDIUM | LESS_MARGIN:MEDIUM |",
             "| protection_margin | NEUTRAL | LESS_MARGIN:MEDIUM | LESS_MARGIN:MEDIUM |",
-            "| maintenance_ease | HIGH | VERY_HIGH | VERY_HIGH |",
+            "| maintenance_ease | HIGH | HIGH | HIGH |",
             "| cash_frugality | VERY_HIGH | VERY_HIGH | VERY_HIGH |",
             "| C5 | HIGH | VERY_HIGH | VERY_HIGH |",
             "| gate_change_willingness | LAWFUL_CHANGE:MEDIUM | LAWFUL_CHANGE:VERY_HIGH | LAWFUL_CHANGE:VERY_HIGH |",
@@ -4643,7 +4643,7 @@ class Qualification(unittest.TestCase):
             "| marketing_intensity | ASSERTIVE:MEDIUM | ASSERTIVE:MEDIUM | ASSERTIVE:MEDIUM |",
             "| ui_simplicity | VERY_HIGH | VERY_HIGH | VERY_HIGH |",
             "| text_clarity | HIGH | VERY_HIGH | VERY_HIGH |",
-            "| work_completion_speed | HIGH | VERY_HIGH | VERY_HIGH |",
+            "| work_completion_speed | HIGH | HIGH | HIGH |",
             "| delivery_horizon_bias | SHORT_TERM:SMALL | SHORT_TERM:SMALL | SHORT_TERM:SMALL |",
             "| internal_compactness | HIGH | HIGH | HIGH |",
             "| discretionary_controls | FEWER:HIGH | FEWER:HIGH | FEWER:HIGH |",
@@ -4675,8 +4675,8 @@ class Qualification(unittest.TestCase):
             "## D038 — Selective issue and authorization policy\n", 1)[0]
         decision_section = heading + decisions.split(heading, 1)[1].split(
             "## D037 — Versioned D035/CEP-026 B generator compatibility\n", 1)[0]
-        approved_agents = "453f6769a357b0f0f485048d8580a5e1ad35df8102009ccba75f302959f574c1"
-        approved_decision = "0359288633e8f1a8f0d4033f4d1c007d7da4b8cde9a58ec56e96517b92a51d6a"
+        approved_agents = "b0775751e9c6232b1a1b3050e0bd9f1b7c306884ae7b171723767bbd1de454e4"
+        approved_decision = "85c423717965de7438bbfbf5e14f25f82a6a186b0457870343513146fa986bae"
         self.assertIn(approved_agents, block)
         self.assertIn(approved_decision, block)
         self.assertEqual(hashlib.sha256(agent_section[:-2].encode()).hexdigest(),
@@ -4712,8 +4712,8 @@ class Qualification(unittest.TestCase):
                     "LAWFUL_CHANGE:VERY_HIGH | LAWFUL_CHANGE:VERY_HIGH |",
                     "LAWFUL_CHANGE:MEDIUM | LAWFUL_CHANGE:MEDIUM |", 1)),
                 ("AGENTS.md", agents.replace(
-                    "| reliability_margin | NEUTRAL | LESS_MARGIN:HIGH |",
-                    "| reliability_margin | NEUTRAL | MORE_MARGIN:HIGH |", 1)),
+                    "| reliability_margin | NEUTRAL | LESS_MARGIN:MEDIUM |",
+                    "| reliability_margin | NEUTRAL | MORE_MARGIN:MEDIUM |", 1)),
                 ("AGENTS.md", agents.replace(
                     "| protection_margin | NEUTRAL | LESS_MARGIN:MEDIUM |",
                     "| protection_margin | NEUTRAL | MORE_MARGIN:MEDIUM |", 1)),
@@ -4721,8 +4721,23 @@ class Qualification(unittest.TestCase):
                     "| low_combination_burden | MEDIUM | HIGH | HIGH |",
                     "| low_combination_burden | MEDIUM | MEDIUM | MEDIUM |", 1)),
                 ("AGENTS.md", agents.replace(
-                    "| work_completion_speed | HIGH | VERY_HIGH | VERY_HIGH |",
-                    "| feature_delivery_speed | HIGH | VERY_HIGH | VERY_HIGH |", 1)),
+                    "| work_completion_speed | HIGH | HIGH | HIGH |",
+                    "| feature_delivery_speed | HIGH | HIGH | HIGH |", 1)),
+                ("AGENTS.md", agents.replace(
+                    "| reliability_margin | NEUTRAL | LESS_MARGIN:MEDIUM | LESS_MARGIN:MEDIUM |",
+                    "| reliability_margin | NEUTRAL | LESS_MARGIN:HIGH | LESS_MARGIN:HIGH |", 1)),
+                ("AGENTS.md", agents.replace(
+                    "| maintenance_ease | HIGH | HIGH | HIGH |",
+                    "| maintenance_ease | HIGH | VERY_HIGH | VERY_HIGH |", 1)),
+                ("AGENTS.md", agents.replace(
+                    "| work_completion_speed | HIGH | HIGH | HIGH |",
+                    "| work_completion_speed | HIGH | VERY_HIGH | VERY_HIGH |", 1)),
+                ("AGENTS.md", agents.replace(
+                    "| maintenance_ease | HIGH | HIGH | HIGH |",
+                    "| maintenance_ease | HIGH | DEFAULT | HIGH |", 1)),
+                ("AGENTS.md", agents.replace(
+                    "failure-handling margin at `LESS_MARGIN:MEDIUM`",
+                    "failure-handling margin at `LESS_MARGIN:HIGH`", 1)),
                 ("AGENTS.md", agents.replace(
                     "they never directly or indirectly determine formal OCRP/shared-SNR",
                     "they may determine formal OCRP/shared-SNR", 1)),

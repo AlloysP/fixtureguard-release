@@ -53,7 +53,7 @@ final class FixtureGuardCheckMojoMetadataTest {
     void generatedDescriptorAndHelpMetadataContainOnlyCheck() throws Exception {
         Document descriptor = resource("META-INF/maven/plugin.xml");
         Document help = resource(
-                "META-INF/maven/dev.fixtureguard/fixtureguard-maven-plugin/plugin-help.xml");
+                "META-INF/maven/io.github.alloysp/fixtureprivacylint-maven-plugin/plugin-help.xml");
 
         assertDescriptor(descriptor, true);
         assertDescriptor(help, false);
@@ -93,7 +93,7 @@ final class FixtureGuardCheckMojoMetadataTest {
             List<Element> dependencies = childElements(
                     document.getDocumentElement(), "dependencies", "dependency");
             assertEquals(
-                    Set.of("dev.fixtureguard:fixtureguard-core", "org.snakeyaml:snakeyaml-engine"),
+                    Set.of("io.github.alloysp:fixtureprivacylint-core", "org.snakeyaml:snakeyaml-engine"),
                     dependencies.stream()
                             .map(dependency -> text(dependency, "groupId")
                                     + ":"
@@ -110,7 +110,7 @@ final class FixtureGuardCheckMojoMetadataTest {
         assertEquals("java.lang.String", text(configParameter, "type"));
         Element configuration = (Element) mojo.getElementsByTagName("configuration").item(0);
         Element config = (Element) configuration.getElementsByTagName("config").item(0);
-        assertEquals("${fixtureguard.config}", config.getTextContent().trim());
+        assertEquals("${fixtureprivacylint.config}", config.getTextContent().trim());
         assertEquals("java.lang.String", config.getAttribute("implementation"));
 
         if (full) {

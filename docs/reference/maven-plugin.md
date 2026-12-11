@@ -1,6 +1,6 @@
 # Maven plugin contract
 
-D024 selects the release contract and the repository implements only its credential-free, non-live local candidate-assembly and validation slice: shared first-public `1.0.0`; Semantic Versioning covers only the documented external product contract—CLI grammar, version output, exits, stdout/stderr, diagnostics, and transport; configuration, waiver, input-selection, detector/default, filesystem/threat, and complete-scan behavior; safe-finding coordinate, severity, message, ordering, fingerprint, and waiver-state semantics; exact JSON/text/SARIF identities, schemas, semantics, and bytes; and Maven-plugin goal, parameter, lifecycle, logging, and failure behavior. `fixtureguard-parent` and `fixtureguard-core` are Central dependency-closure artifacts only, so external parent use and direct core Java consumption are unsupported. The checked-in default reactor and ordinary `fixtureguard version` output remain `0.1.0-SNAPSHOT`; one explicit candidate invocation projects exact `1.0.0` across the reactor and CLI without changing tracked files or refs, builds actual reactor products twice from one source commit, assembles and validates the exact parent/core/Maven-plugin Maven Repository Layout archive independently of the non-executed Central Publisher Maven plugin, and assembles only the local CLI JAR/SHA-256 pair for GitHub. The Central archive contains real core/plugin binary, sources, and Javadoc JARs plus the required hashes and transient synthetic signatures; reproducible unsigned payloads, signature binding, temporary private-material confinement, and cleanup are verified locally. Synthetic signing proves neither a real release identity nor Central acceptance or publication capability. Publication is Central-first and fail-closed behind a human visibility/privacy audit, a public release repository and prospectively enabled immutable releases. The automatic immutable-release attestation is created at GitHub publication and independently verified before both-channel public verification. The Central namespace is `dev.fixtureguard`, with ownership proven through `fixtureguard.dev`; MD5 and SHA-1 are Central-mandated, SHA-256 artifact sidecars and source/artifact identities remain FixtureGuard-required, supplementary SHA-512 artifact sidecars are retired, and the real PGP lifecycle requires a public key independently retrievable from a Central-supported keyserver, full fingerprint, protected offline backup and revocation certificate, and an explicit rotation/revocation procedure. A Portal `PUBLISHED` state is only resolution-pending and is insufficient evidence of complete Central publication; unresolved or inconsistent canonical content after four hours freezes mutations and requires Central Support; no same-version follow-up occurs without written Support confirmation and separate human authorization, otherwise recovery uses the next patch. Release evidence never enters findings, fingerprints, reports, SARIF driver metadata, diagnostics, or canonical bytes. D024 selects no SBOM and makes installed-command delivery unnecessary for first GA. The repository remains private and D024 remains `UNPREPARED`; no visibility audit, public-capability or candidate-freeze transition, real credential/key/signing identity, tag, hosted draft/release or asset upload, attestation, Central deployment/upload/remote validation/drop/publication, Support contact, repository-setting action, external validation, release declaration, or GA transition is implemented or performed.
+D024 selects the release contract and the repository implements only its credential-free, non-live local candidate-assembly and validation slice: shared first-public `1.0.0`; Semantic Versioning covers only the documented external product contract—CLI grammar, version output, exits, stdout/stderr, diagnostics, and transport; configuration, waiver, input-selection, detector/default, filesystem/threat, and complete-scan behavior; safe-finding coordinate, severity, message, ordering, fingerprint, and waiver-state semantics; exact JSON/text/SARIF identities, schemas, semantics, and bytes; and Maven-plugin goal, parameter, lifecycle, logging, and failure behavior. `fixtureprivacylint-parent` and `fixtureprivacylint-core` are Central dependency-closure artifacts only, so external parent use and direct core Java consumption are unsupported. The checked-in default reactor and ordinary `fixtureprivacylint version` output remain `0.1.0-SNAPSHOT`; one explicit candidate invocation projects exact `1.0.0` across the reactor and CLI without changing tracked files or refs, builds actual reactor products twice from one source commit, assembles and validates the exact parent/core/Maven-plugin Maven Repository Layout archive independently of the non-executed Central Publisher Maven plugin, and assembles only the local CLI JAR/SHA-256 pair for GitHub. The Central archive contains real core/plugin binary, sources, and Javadoc JARs plus the required hashes and transient synthetic signatures; reproducible unsigned payloads, signature binding, temporary private-material confinement, and cleanup are verified locally. Synthetic signing proves neither a real release identity nor Central acceptance or publication capability. Publication is Central-first and fail-closed behind a human visibility/privacy audit, a public release repository and prospectively enabled immutable releases. The automatic immutable-release attestation is created at GitHub publication and independently verified before both-channel public verification. The Central namespace is `io.github.alloysp`, with ownership proven through the `AlloysP` GitHub account; MD5 and SHA-1 are Central-mandated, SHA-256 artifact sidecars and source/artifact identities remain FixturePrivacyLint-required, supplementary SHA-512 artifact sidecars are retired, and the real PGP lifecycle requires a public key independently retrievable from a Central-supported keyserver, full fingerprint, protected offline backup and revocation certificate, and an explicit rotation/revocation procedure. A Portal `PUBLISHED` state is only resolution-pending and is insufficient evidence of complete Central publication; unresolved or inconsistent canonical content after four hours freezes mutations and requires Central Support; no same-version follow-up occurs without written Support confirmation and separate human authorization, otherwise recovery uses the next patch. Release evidence never enters findings, fingerprints, reports, SARIF driver metadata, diagnostics, or canonical bytes. D024 selects no SBOM and makes installed-command delivery unnecessary for first GA. The development repository remains private, and the current D024 state is recorded only in the [current-status summary](../current-status.md). That slice implements or performs no visibility audit, public-capability or candidate-freeze transition, real credential/key/signing identity, tag, hosted draft/release or asset upload, attestation, Central deployment/upload/remote validation/drop/publication, Support contact, repository-setting action, external validation, release declaration, or GA transition.
 
 Core implements public final field-free `CanonicalReportV1SarifRenderer` as the sole direct D022 projection of one already complete privacy-safe `CanonicalReportV1`. Its public static `render(CanonicalReportV1)` method performs complete preflight before constructing output, returns fresh exact D022 bytes, retains no state, performs no I/O or ambient lookup, and adds no production dependency. D023 selects a CLI-only report-format grammar and changes no D021 Maven behavior. Maven remains D019 text-only and has no `format` parameter, JSON projection, or SARIF projection. The CLI implements D023 classification and direct renderer dispatch. Nominated and configuration-resolved SARIF facades, destinations and file writes, Maven formats, other future arguments, workflows and code-scanning integration, installed-command delivery, release and publication, migration, external validation, and GA readiness remain deferred or unimplemented.
 
@@ -40,7 +40,7 @@ Maven project; it does not schedule exactly one execution across arbitrary
 reactor selections or inherited lifecycle bindings. The Mojo performs no
 reactor-project iteration, per-module duplicate scan, repository discovery,
 network access, or hosted operation. One supported execution performs one
-configuration-resolved FixtureGuard check. There is no other first-GA goal,
+configuration-resolved FixturePrivacyLint check. There is no other first-GA goal,
 alias, per-module mode, or implicit execution.
 
 ## Maven roles and feasibility evidence
@@ -52,7 +52,7 @@ A reactor aggregator and a parent POM are independent Maven roles:
 - a **parent POM** supplies model inheritance only through a child's
   `<parent>` relationship; and
 - the **binding project** is the project whose own POM locally declares the
-  FixtureGuard execution.
+  FixturePrivacyLint execution.
 
 Execution-level `<inherited>false</inherited>` affects children only through
 POM inheritance. Aggregation by itself never copies a plugin execution into a
@@ -65,7 +65,7 @@ module's model. Disposable Maven 3.9.16 root-plus-two-child reactors produced:
 
 In the second topology, neither standalone child named the top-level `pom`
 aggregator as its parent, so neither child effective build contained the
-FixtureGuard execution. Execution-level non-inheritance remains mandatory: it
+FixturePrivacyLint execution. Execution-level non-inheritance remains mandatory: it
 prevents propagation when the aggregator is an ancestor parent and is a
 harmless visible safeguard when no inheritance edge exists. Omitting it does
 not duplicate execution in every topology, but removes the supported guarantee
@@ -90,14 +90,14 @@ records those descriptor attributes' status.
 Supported multi-module lifecycle use requires all of these conditions:
 
 - the binding project is Maven's included top-level reactor-entry aggregator;
-- the binding project locally declares exactly one FixtureGuard execution
-  beneath the FixtureGuard plugin at
+- the binding project locally declares exactly one FixturePrivacyLint execution
+  beneath the FixturePrivacyLint plugin at
   `project/build/plugins/plugin/executions/execution`;
 - that execution contains exactly one `check` goal explicitly bound to phase
   `verify` and contains execution-level `<inherited>false</inherited>` as a
   direct child of the execution;
 - the binding project's effective build contains that one execution and no
-  other selected project's effective build contains a FixtureGuard execution;
+  other selected project's effective build contains a FixturePrivacyLint execution;
   and
 - the invocation includes the binding project.
 
@@ -106,7 +106,7 @@ is optional. A distinct or external parent is not the binding location unless
 that project is itself the included top-level reactor-entry aggregator. A
 declaration inherited from an external parent is not a local binding.
 
-The normative binding shape beneath the FixtureGuard plugin is:
+The normative binding shape beneath the FixturePrivacyLint plugin is:
 
 ```xml
 <executions>
@@ -128,7 +128,7 @@ The execution location, single execution, `verify` phase, single `check` goal,
 and execution-level non-inheritance are normative. The execution ID and shown
 filename are illustrative, not compatibility tokens. The entire
 `<configuration>` block may be omitted when the existing explicit
-`-Dfixtureguard.config=...` user property supplies `config`; missing, null,
+`-Dfixtureprivacylint.config=...` user property supplies `config`; missing, null,
 empty, or blank configuration still fails as `invalid-configuration`.
 
 This form produces exactly one semantic execution at the included binding
@@ -139,23 +139,23 @@ parent. The following are unsupported for the exactly-once contract:
 - `pluginManagement` without an active execution or a profile-activated
   binding;
 - a declaration only in an external parent, a non-root binding, a child
-  redeclaration or override, or multiple FixtureGuard executions;
+  redeclaration or override, or multiple FixturePrivacyLint executions;
 - a phase other than `verify`; and
 - any lifecycle invocation that omits the declaring aggregator.
 
 Plugin-level `<inherited>false</inherited>` is not selected because it also
 changes plugin-configuration inheritance. A child-only or otherwise root-
-excluded lifecycle invocation executes FixtureGuard zero times and produces no
-FixtureGuard result. That outcome is never a clean FixtureGuard result. The
+excluded lifecycle invocation executes FixturePrivacyLint zero times and produces no
+FixturePrivacyLint result. That outcome is never a clean FixturePrivacyLint result. The
 adapter performs no runtime suppression, compensation, reactor iteration,
 child override, project-selection convention, or shared-marker coordination.
 
 ## Supported direct invocation
 
 Direct invocation is separate from lifecycle binding and is supported only for
-one unambiguous execution project. Exactly one direct FixtureGuard `check` goal
+one unambiguous execution project. Exactly one direct FixturePrivacyLint `check` goal
 token is requested, and the same request contains no lifecycle phase that
-activates a bound FixtureGuard execution.
+activates a bound FixturePrivacyLint execution.
 
 - **Root form:** the top-level aggregator is the Maven entry project selected
   by the working directory or `-f`; the direct goal executes once there even
@@ -186,7 +186,7 @@ hidden suppression rule.
 ## Explicit configuration parameter
 
 The goal has exactly one semantically required parameter named `config`. Its
-sole Maven user property is `fixtureguard.config`. The selected explicit forms
+sole Maven user property is `fixtureprivacylint.config`. The selected explicit forms
 are plugin XML such as:
 
 ```xml
@@ -196,7 +196,7 @@ are plugin XML such as:
 or:
 
 ```text
--Dfixtureguard.config=fixtureguard.yml
+-Dfixtureprivacylint.config=fixtureguard.yml
 ```
 
 The shown filename is only an explicit example. It is not a default. The Maven
@@ -207,7 +207,7 @@ null, empty, or blank `config` fails before any core operation as category
 `invalid-configuration`. A supplied nonblank value is not trimmed, normalized,
 or otherwise rewritten during parameter mapping.
 Within the supported lifecycle binding, the `<configuration>` block is optional
-only when the explicit `fixtureguard.config` user property supplies this same
+only when the explicit `fixtureprivacylint.config` user property supplies this same
 required parameter.
 
 ### Configuration path base
@@ -270,7 +270,7 @@ removed.
 Each Java message payload is exactly the corresponding D019 line.
 
 Maven-added prefixes, colors, timestamps, channel routing, quiet-mode
-filtering, lifecycle text, and process-level bytes are outside FixtureGuard's
+filtering, lifecycle text, and process-level bytes are outside FixturePrivacyLint's
 contract. This is a message-payload contract, not stdout byte parity or reuse
 of D020's CLI transport. The adapter emits no banner, summary, count, progress,
 duplicate report, footer, JSON, SARIF, snippet, raw value, or additional
@@ -303,7 +303,7 @@ report text. Core report creation and complete D019 rendering/framing
 validation finish before any report line is logged. The adapter performs no
 separate plugin-owned error or warning log before throwing. Maven's lifecycle
 failure presentation and optional stack-trace framing are outside
-FixtureGuard's contract. Fatal JVM `Error` values are not caught or translated.
+FixturePrivacyLint's contract. Fatal JVM `Error` values are not caught or translated.
 
 For a safely mapped failure, the exception message is the exact complete D020
 diagnostic line without its final LF:
@@ -349,7 +349,7 @@ category-only `tool-failure`. No exception retains or exposes a cause.
 D019 lines contain only the fixed text identity, derived outcome, and the eight
 safe finding fields. D020-derived exception messages contain only the fixed
 diagnostic identity, one closed category, and an eligible safely established
-D017-root-relative path. Maven framing does not enlarge those FixtureGuard
+D017-root-relative path. Maven framing does not enlarge those FixturePrivacyLint
 payloads.
 
 Report lines, exception messages, adapter logs, tests, and documentation must
@@ -369,9 +369,9 @@ excluded event families remain unchanged; no Maven or ordinary-path fallback
 weakens the supported fail-closed behavior.
 
 Separately, excluding the declaring reactor-entry aggregator from a lifecycle
-invocation schedules no FixtureGuard execution, emits no FixtureGuard report,
-and establishes no FixtureGuard outcome. Maven success for that unsupported
-invocation is not evidence of a clean FixtureGuard result. A supported clean
+invocation schedules no FixturePrivacyLint execution, emits no FixturePrivacyLint report,
+and establishes no FixturePrivacyLint outcome. Maven success for that unsupported
+invocation is not evidence of a clean FixturePrivacyLint result. A supported clean
 result exists only after the adapter logs the complete D019 clean report and
 returns normally.
 
@@ -422,4 +422,4 @@ credential-free, non-live local candidate-assembly and validation slice is
 implemented; live plugin execution, credentials, real-key signing, hosted
 release/channel preparation, repository settings, installed-command delivery,
 external/commercial/client/large-corpus validation, and GA readiness remain
-unimplemented.
+deferred or unimplemented.

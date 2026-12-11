@@ -5,20 +5,20 @@
   <modelVersion>4.0.0</modelVersion>
 
   <parent>
-    <groupId>dev.fixtureguard</groupId>
-    <artifactId>fixtureguard-parent</artifactId>
+    <groupId>io.github.alloysp</groupId>
+    <artifactId>fixtureprivacylint-parent</artifactId>
     <version>${revision}</version>
     <relativePath>../pom.xml</relativePath>
   </parent>
 
-  <artifactId>fixtureguard-cli</artifactId>
+  <artifactId>fixtureprivacylint-cli</artifactId>
   <packaging>jar</packaging>
-  <name>FixtureGuard CLI</name>
+  <name>FixturePrivacyLint CLI</name>
 
   <dependencies>
     <dependency>
-      <groupId>dev.fixtureguard</groupId>
-      <artifactId>fixtureguard-core</artifactId>
+      <groupId>io.github.alloysp</groupId>
+      <artifactId>fixtureprivacylint-core</artifactId>
       <version>${project.version}</version>
     </dependency>
   </dependencies>
@@ -79,7 +79,7 @@
               <transformers>
                 <transformer implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer" />
                 <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
-                  <mainClass>dev.fixtureguard.cli.FixtureGuardCli</mainClass>
+                  <mainClass>dev.fixtureguard.cli.FixturePrivacyLintCli</mainClass>
                 </transformer>
               </transformers>
             </configuration>
